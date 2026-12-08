@@ -1,0 +1,18 @@
+FROM golang:1.26.10 AS tools
+
+RUN go install github.com/swaggo/swag/v2/cmd/swag@v2.0.0-rc6 \
+    && go install github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1 \
+    && go install github.com/bokwoon95/wgo@v0.7.2
+
+FROM golang:1.26.10
+
+ENV GOFLAGS="-p=1" \
+    GOGC=20 \
+    GOMEMLIMIT=512MiB \
+    GIN_MODE=release
+
+COPY --from=tools /go/bin/swag /go/bin/sqlc /go/bin/wgo /go/bin/
+
+WORKDIR /app
+
+CMD ["bash"]

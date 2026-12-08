@@ -1,0 +1,16 @@
+version: "2"
+sql:
+    - engine: "postgresql"
+      schema: "migrations/"
+      queries: "internal/db/queries"
+      gen:
+          go:
+              package: "db"
+              out: "internal/db"
+              sql_package: "database/sql"
+              overrides:
+                  - db_type: "text"
+                    nullable: true
+                    go_type:
+                        type: "string"
+                        pointer: true

@@ -1,0 +1,32 @@
+# Version control and IDE state
+.git/
+.idea/
+.vscode/
+
+# Local environment and secrets; keep the safe template available
+.env
+.env.*
+!.env.example
+
+# Go build artifacts and coverage output
+bin/
+dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage*
+*.prof
+*.cover
+
+# Local caches, temporary output, and logs
+.cache/
+tmp/
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db

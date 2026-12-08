@@ -1,0 +1,83 @@
+services:
+    api:
+        build:
+            context: .
+            dockerfile: Dockerfile.dev
+        working_dir: /app
+        container_name: api
+        command: ["wgo", "run", "."]
+        env_file:
+            - .env
+        volumes:
+            - .:/app
+            - go-mod-cache:/go/pkg/mod
+            - go-build-cache:/root/.cache/go-build
+        ports:
+            - "${API_PORT}:8099"
+        depends_on:
+            db:
+                condition: service_healthy
+            dragonfly:
+                condition: service_healthy
+            migrate:
+                condition: service_completed_successfully
+        networks:
+            - dev
+
+    migrate:
+        image: migrate/migrate:4
+        container_name: migrate
+        entrypoint: ["migrate", "-path", "/migrations", "-database", "${DB_URL}"]
+        command: ["up"]
+        volumes:
+            - ./migrations:/migrations
+        depends_on:
+            db:
+                condition: service_healthy
+        networks:
+            - dev
+
+    db:
+        image: postgres:18-alpine
+        container_name: db
+        environment:
+            POSTGRES_DB: ${POSTGRES_DB}
+            POSTGRES_USER: ${POSTGRES_USER}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+        ports:
+            - "${POSTGRES_HOST_PORT}:5432"
+        volumes:
+            - postgres-data:/var/lib/postgresql
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+            interval: 5s
+            timeout: 5s
+            retries: 5
+        networks:
+            - dev
+
+    dragonfly:
+        image: ghcr.io/dragonflydb/dragonfly:v2.1.0
+        container_name: dragonfly
+        command: ["--dir", "/data", "--snapshot_cron", "*/5 * * * *"]
+        ports:
+            - "${DRAGONFLY_HOST_PORT}:6379"
+        volumes:
+            - dragonfly-data:/data
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 5s
+            timeout: 3s
+            retries: 5
+        networks:
+            - dev
+
+volumes:
+    postgres-data:
+    dragonfly-data:
+    go-mod-cache:
+    go-build-cache:
+
+networks:
+    dev:
+        driver: bridge

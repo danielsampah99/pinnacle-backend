@@ -1,0 +1,766 @@
+{
+    "components": {
+        "schemas": {
+            "AuthResponse": {
+                "properties": {
+                    "expiresAt": {
+                        "description": "ExpiresAt is the time after which the server will reject this session.",
+                        "example": "2026-12-08T22:00:00Z",
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/AuthUserResponse",
+                        "description": "User identifies the account associated with this session."
+                    }
+                },
+                "type": "object"
+            },
+            "AuthUserResponse": {
+                "properties": {
+                    "displayName": {
+                        "description": "DisplayName is the user's name when one has been set.",
+                        "example": "Bob The Builder",
+                        "type": "string"
+                    },
+                    "email": {
+                        "description": "Email is the normalized email associated with the active account.",
+                        "example": "ada@pinnacle.com",
+                        "type": "string"
+                    },
+                    "id": {
+                        "description": "ID uniquely identifies the authenticated user.",
+                        "example": "046b6a4d-b5de-4e8d-a5ef-34cc05cb970a",
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "mustChangePassword": {
+                        "description": "MustChangePassword indicates that the user should change an initial or temporary password.",
+                        "example": true,
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "ChangePasswordRequest": {
+                "properties": {
+                    "currentPassword": {
+                        "description": "CurrentPassword is the account's existing password.",
+                        "example": "temporary-password",
+                        "format": "password",
+                        "type": "string"
+                    },
+                    "newPassword": {
+                        "description": "NewPassword must contain at least 12 characters and no more than 72 bytes.",
+                        "example": "correct-horse-battery",
+                        "format": "password",
+                        "maxLength": 72,
+                        "minLength": 12,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "currentPassword",
+                    "newPassword"
+                ],
+                "type": "object"
+            },
+            "CreateUser": {
+                "properties": {
+                    "branchId": {
+                        "description": "branchId is an optional branch UUID assignment and is not checked against a branch table yet.",
+                        "example": "1c5f3d9d-ef56-4d4a-9c4c-c79f5b546837",
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "departmentId": {
+                        "description": "DepartmentID is an optional department UUID assignment and is not checked against a department table yet.",
+                        "example": "deded603-a195-4266-aa8b-47673d3b5f2d",
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "displayName": {
+                        "description": "displayName is optional; blank values are treated as omitted.",
+                        "example": "Test Test",
+                        "maxLength": 255,
+                        "type": "string"
+                    },
+                    "email": {
+                        "description": "Email is required, is limited to 255 characters, and is normalized to lowercase before persistence.",
+                        "example": "ada@pinnacle.com",
+                        "format": "email",
+                        "maxLength": 255,
+                        "type": "string"
+                    },
+                    "password": {
+                        "description": "Password is required; it must have at least 12 characters.",
+                        "example": "correct-horse-battery",
+                        "format": "password",
+                        "maxLength": 72,
+                        "minLength": 12,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "email",
+                    "password"
+                ],
+                "type": "object"
+            },
+            "LoginRequest": {
+                "properties": {
+                    "email": {
+                        "description": "Email is the account's email address.",
+                        "example": "ada@pinnacle.com",
+                        "format": "email",
+                        "maxLength": 255,
+                        "type": "string"
+                    },
+                    "password": {
+                        "description": "Password is checked against the stored password hash",
+                        "example": "correct-horse-battery",
+                        "format": "password",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "email",
+                    "password"
+                ],
+                "type": "object"
+            },
+            "httpapi.errorResponse": {
+                "properties": {
+                    "details": {
+                        "description": "Details contains field-level validation messages when the request body can be validated.",
+                        "example": [
+                            "email is required"
+                        ],
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array",
+                        "uniqueItems": false
+                    },
+                    "error": {
+                        "description": "Error is a concise machine-readable summary of the failure.",
+                        "example": "user not found",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "error"
+                ],
+                "type": "object"
+            },
+            "httpapi.healthResponse": {
+                "properties": {
+                    "status": {
+                        "description": "Status is always \"ok\" when the process can respond.",
+                        "example": "ok",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "status"
+                ],
+                "type": "object"
+            },
+            "httpapi.readinessResponse": {
+                "properties": {
+                    "status": {
+                        "description": "Status is \"ready\" when dependencies are available, or \"not_ready\" otherwise.",
+                        "example": "ready",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "status"
+                ],
+                "type": "object"
+            },
+            "httpapi.userResponse": {
+                "properties": {
+                    "branchId": {
+                        "description": "BranchID is omitted when no branch has been assigned.",
+                        "example": "1c5f3d9d-ef56-4d4a-9c4c-c79f5b546837",
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "description": "CreatedAt is the UTC timestamp at which the account was created.",
+                        "example": "2026-12-08T10:00:00Z",
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "departmentId": {
+                        "description": "DepartmentID is omitted when no department has been assigned.",
+                        "example": "deded603-a195-4266-aa8b-47673d3b5f2d",
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "displayName": {
+                        "description": "DisplayName is omitted when the user has no display name.",
+                        "example": "Ada Lovelace",
+                        "type": "string"
+                    },
+                    "email": {
+                        "description": "Email is the normalized email address associated with this active account.",
+                        "example": "ada@example.com",
+                        "type": "string"
+                    },
+                    "id": {
+                        "description": "ID uniquely identifies this user.",
+                        "example": "046b6a4d-b5de-4e8d-a5ef-34cc05cb970a",
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "mustChangePassword": {
+                        "description": "MustChangePassword is controlled by the server and indicates whether a password change is required.",
+                        "example": false,
+                        "type": "boolean"
+                    },
+                    "updated_at": {
+                        "description": "UpdatedAt records the most recent account change.",
+                        "example": "2026-12-08T10:00:00Z",
+                        "format": "date-time",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "email",
+                    "id",
+                    "mustChangePassword"
+                ],
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "SessionCookie": {
+                "description": "Opaque HttpOnly session cookie issued by the login endpoint.",
+                "in": "cookie",
+                "name": "pinnacle_session",
+                "type": "apiKey"
+            }
+        }
+    },
+    "info": {
+        "description": "HTTP API for managing Pinnacle COCOSHEA.\n...",
+        "title": "Pinnacle Backend API",
+        "version": "1.0"
+    },
+    "externalDocs": {
+        "description": "",
+        "url": ""
+    },
+    "paths": {
+        "/api/v1/auth/login": {
+            "post": {
+                "description": "Validates the supplied email and password against an account that has not been soft-deleted. Login attempts are limited to 10 per network peer IP in each 15-minute window.",
+                "operationId": "Login",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequest",
+                                "summary": "request",
+                                "description": "Login credentials"
+                            }
+                        }
+                    },
+                    "description": "Login credentials",
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        },
+                        "description": "Credentials were valid and the session cookie was set.",
+                        "headers": {
+                            "Set-Cookie": {
+                                "description": "HttpOnly pinnacle_session cookie containing the opaque session token.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "Malformed JSON, unknown fields, missing or invalid email/password, or a password exceeding bcrypt's 72-byte limit."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The email or password is incorrect, or the account has been soft-deleted."
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The JSON request body exceeds the 1 MiB limit."
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "Too many login attempts were made from this network peer IP; wait for the rate-limit window to expire."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The login could not be completed because of an internal error."
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "Login throttling is temporarily unavailable."
+                    }
+                },
+                "summary": "Log in",
+                "tags": [
+                    "Authentication"
+                ]
+            }
+        },
+        "/api/v1/auth/logout": {
+            "post": {
+                "description": "Revokes the session identified by the `pinnacle_session` cookie and clears that cookie. Calling logout without a cookie is safe and still returns success. If database revocation fails, the cookie is retained so the client can retry.",
+                "operationId": "logout",
+                "responses": {
+                    "204": {
+                        "description": "The session was revoked, if present, and the cookie was cleared."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The server could not revoke the session."
+                    }
+                },
+                "summary": "Log out",
+                "tags": [
+                    "authentication"
+                ]
+            }
+        },
+        "/api/v1/auth/password": {
+            "post": {
+                "description": "Requires an authenticated session and the current password. Users marked `mustChangePassword` may use this route but are blocked from other protected user operations until the change succeeds. A successful change clears that flag and revokes the user's other sessions while preserving this one.",
+                "operationId": "changeCurrentPassword",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangePasswordRequest",
+                                "summary": "request",
+                                "description": "Current and new password"
+                            }
+                        }
+                    },
+                    "description": "Current and new password",
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        },
+                        "description": "The password was changed and the current session remains active."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The JSON is invalid, the new password does not meet the requirements, or the new password matches the current password."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The session is invalid or the current password is incorrect."
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The JSON request body exceeds the 1 MiB limit."
+                    },
+                    "415": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The request Content-Type must be application/json."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The password could not be changed because of an internal error."
+                    }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "summary": "Change the current user's password",
+                "tags": [
+                    "Authentication"
+                ]
+            }
+        },
+        "/api/v1/auth/session": {
+            "get": {
+                "description": "Validates the `pinnacle_session` cookie against PostgreSQL and returns the associated active user, including the actual display name when set. The endpoint returns 401 when the cookie is missing, expired, revoked, or belongs to a deleted account.",
+                "operationId": "getCurrentSession",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponse"
+                                }
+                            }
+                        },
+                        "description": "The request has an active login session."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "No active login session exists for this request."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The session could not be checked because of an internal error."
+                    }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "summary": "Get the current session",
+                "tags": [
+                    "Authentication"
+                ]
+            }
+        },
+        "/api/v1/users": {
+            "post": {
+                "description": "Creates a user and returns its public account representation. This initial route is intentionally unauthenticated. Gin's JSON binding validates the request tags and rejects unknown fields. Email addresses must be valid before normalization to lowercase.",
+                "operationId": "createUser",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateUser",
+                                "summary": "request",
+                                "description": "Account details"
+                            }
+                        }
+                    },
+                    "description": "Account details",
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.userResponse"
+                                }
+                            }
+                        },
+                        "description": "The account was created. The Location header contains its resource URI.",
+                        "headers": {
+                            "Location": {
+                                "description": "Relative URI of the created user, for example /api/v1/users/{id}.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "Malformed JSON, unknown fields, missing or invalid values, an invalid UUID assignment, or a password outside the supported length. Validation details are included when available."
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "An active account already uses this email address, ignoring case."
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The JSON request body exceeds the 1 MiB limit."
+                    },
+                    "415": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The request Content-Type must be application/json."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The user could not be created because of an internal error."
+                    }
+                },
+                "summary": "Create a user account",
+                "tags": [
+                    "Users"
+                ]
+            }
+        },
+        "/api/v1/users/{id}": {
+            "get": {
+                "description": "Returns an active user by UUID. Soft-deleted users are intentionally hidden and return 404. Responses are cached for up to five minutes; a cache miss or cache outage falls back to PostgreSQL.\nRequires a valid session and, if the account requires a password change, that change must be completed first. The response never includes the stored password hash.",
+                "operationId": "getUserByID",
+                "parameters": [
+                    {
+                        "description": "User UUID",
+                        "example": "046b6a4d-b5de-4e8d-a5ef-34cc05cb970a",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.userResponse"
+                                }
+                            }
+                        },
+                        "description": "The active user account."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The path parameter is not a valid, non-zero UUID."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The session is missing, invalid, expired, or revoked."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The account must change its password before accessing this route."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "No active user exists with this ID."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The user could not be retrieved because of an internal error."
+                    }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "summary": "Get a user by ID",
+                "tags": [
+                    "users"
+                ]
+            }
+        },
+        "/healthz": {
+            "get": {
+                "description": "Confirms that the HTTP process is running. This probe does not check PostgreSQL or Dragonfly; use the readiness endpoint to verify dependencies.",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.healthResponse"
+                                }
+                            }
+                        },
+                        "description": "The API process is alive."
+                    }
+                },
+                "summary": "Check API liveness",
+                "tags": [
+                    "health"
+                ]
+            }
+        },
+        "/readyz": {
+            "get": {
+                "description": "Checks that the API can reach PostgreSQL and Dragonfly. The check has a three-second timeout and reports not-ready if either dependency is unavailable.",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.readinessResponse"
+                                }
+                            }
+                        },
+                        "description": "The API and its required dependencies are ready."
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.readinessResponse"
+                                }
+                            }
+                        },
+                        "description": "PostgreSQL or Dragonfly is unavailable."
+                    }
+                },
+                "summary": "Check API readiness",
+                "tags": [
+                    "health"
+                ]
+            }
+        }
+    },
+    "openapi": "3.1.0",
+    "servers": [
+        {
+            "description": "The API origin serving this documentation.",
+            "url": "/"
+        }
+    ]
+}
