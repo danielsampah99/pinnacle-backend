@@ -50,11 +50,8 @@ type authHandler struct {
 }
 
 type loginRequest struct {
-	// Email is the account's email address.
-	Email string `json:"email" binding:"required,email,max=255" format:"email" example:"ada@pinnacle.com"`
-
-	// Password is checked against the stored password hash
-	Password string `json:"password" binding:"required" format:"password" example:"correct-horse-battery"`
+	Email    string `json:"email" binding:"required,email,max=255" format:"email" example:"dev@pinnacle.com"`
+	Password string `json:"password" binding:"required,min=8" format:"password" example:"12345678"`
 } // @name LoginRequest
 
 type authUserResponse struct {

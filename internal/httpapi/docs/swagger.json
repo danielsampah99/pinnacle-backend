@@ -51,11 +51,8 @@
                         "type": "string"
                     },
                     "newPassword": {
-                        "description": "NewPassword must contain at least 12 characters and no more than 72 bytes.",
                         "example": "correct-horse-battery",
                         "format": "password",
-                        "maxLength": 72,
-                        "minLength": 12,
                         "type": "string"
                     }
                 },
@@ -68,36 +65,30 @@
             "CreateUser": {
                 "properties": {
                     "branchId": {
-                        "description": "branchId is an optional branch UUID assignment and is not checked against a branch table yet.",
                         "example": "1c5f3d9d-ef56-4d4a-9c4c-c79f5b546837",
                         "format": "uuid",
                         "type": "string"
                     },
                     "departmentId": {
-                        "description": "DepartmentID is an optional department UUID assignment and is not checked against a department table yet.",
-                        "example": "deded603-a195-4266-aa8b-47673d3b5f2d",
                         "format": "uuid",
                         "type": "string"
                     },
                     "displayName": {
-                        "description": "displayName is optional; blank values are treated as omitted.",
-                        "example": "Test Test",
+                        "example": "Dev Dev",
                         "maxLength": 255,
                         "type": "string"
                     },
                     "email": {
-                        "description": "Email is required, is limited to 255 characters, and is normalized to lowercase before persistence.",
-                        "example": "ada@pinnacle.com",
+                        "example": "dev@pinnacle.com",
                         "format": "email",
                         "maxLength": 255,
                         "type": "string"
                     },
                     "password": {
-                        "description": "Password is required; it must have at least 12 characters.",
-                        "example": "correct-horse-battery",
+                        "example": "12345678",
                         "format": "password",
                         "maxLength": 72,
-                        "minLength": 12,
+                        "minLength": 6,
                         "type": "string"
                     }
                 },
@@ -110,22 +101,62 @@
             "LoginRequest": {
                 "properties": {
                     "email": {
-                        "description": "Email is the account's email address.",
-                        "example": "ada@pinnacle.com",
+                        "example": "dev@pinnacle.com",
                         "format": "email",
                         "maxLength": 255,
                         "type": "string"
                     },
                     "password": {
-                        "description": "Password is checked against the stored password hash",
-                        "example": "correct-horse-battery",
+                        "example": "12345678",
                         "format": "password",
+                        "minLength": 8,
                         "type": "string"
                     }
                 },
                 "required": [
                     "email",
                     "password"
+                ],
+                "type": "object"
+            },
+            "httpapi.CreateUserResponse": {
+                "properties": {
+                    "branchId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "departmentId": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "displayName": {
+                        "minLength": 2,
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "mustChangePassword": {
+                        "type": "boolean"
+                    },
+                    "updatedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "email",
+                    "id",
+                    "mustChangePassword"
                 ],
                 "type": "object"
             },
@@ -176,62 +207,6 @@
                 },
                 "required": [
                     "status"
-                ],
-                "type": "object"
-            },
-            "httpapi.userResponse": {
-                "properties": {
-                    "branchId": {
-                        "description": "BranchID is omitted when no branch has been assigned.",
-                        "example": "1c5f3d9d-ef56-4d4a-9c4c-c79f5b546837",
-                        "format": "uuid",
-                        "type": "string"
-                    },
-                    "createdAt": {
-                        "description": "CreatedAt is the UTC timestamp at which the account was created.",
-                        "example": "2026-12-08T10:00:00Z",
-                        "format": "date-time",
-                        "type": "string"
-                    },
-                    "departmentId": {
-                        "description": "DepartmentID is omitted when no department has been assigned.",
-                        "example": "deded603-a195-4266-aa8b-47673d3b5f2d",
-                        "format": "uuid",
-                        "type": "string"
-                    },
-                    "displayName": {
-                        "description": "DisplayName is omitted when the user has no display name.",
-                        "example": "Ada Lovelace",
-                        "type": "string"
-                    },
-                    "email": {
-                        "description": "Email is the normalized email address associated with this active account.",
-                        "example": "ada@example.com",
-                        "type": "string"
-                    },
-                    "id": {
-                        "description": "ID uniquely identifies this user.",
-                        "example": "046b6a4d-b5de-4e8d-a5ef-34cc05cb970a",
-                        "format": "uuid",
-                        "type": "string"
-                    },
-                    "mustChangePassword": {
-                        "description": "MustChangePassword is controlled by the server and indicates whether a password change is required.",
-                        "example": false,
-                        "type": "boolean"
-                    },
-                    "updated_at": {
-                        "description": "UpdatedAt records the most recent account change.",
-                        "example": "2026-12-08T10:00:00Z",
-                        "format": "date-time",
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "createdAt",
-                    "email",
-                    "id",
-                    "mustChangePassword"
                 ],
                 "type": "object"
             }
@@ -379,7 +354,7 @@
                 },
                 "summary": "Log out",
                 "tags": [
-                    "authentication"
+                    "Authentication"
                 ]
             }
         },
@@ -522,7 +497,7 @@
         },
         "/api/v1/users": {
             "post": {
-                "description": "Creates a user and returns its public account representation. This initial route is intentionally unauthenticated. Gin's JSON binding validates the request tags and rejects unknown fields. Email addresses must be valid before normalization to lowercase.",
+                "description": "Creates a user and returns its public account representation. Email addresses must be valid before normalization to lowercase.",
                 "operationId": "createUser",
                 "requestBody": {
                     "content": {
@@ -542,19 +517,11 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/httpapi.userResponse"
+                                    "$ref": "#/components/schemas/httpapi.CreateUserResponse"
                                 }
                             }
                         },
-                        "description": "The account was created. The Location header contains its resource URI.",
-                        "headers": {
-                            "Location": {
-                                "description": "Relative URI of the created user, for example /api/v1/users/{id}.",
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
+                        "description": "The account was created. The Location header contains its resource URI."
                     },
                     "400": {
                         "content": {
@@ -564,7 +531,7 @@
                                 }
                             }
                         },
-                        "description": "Malformed JSON, unknown fields, missing or invalid values, an invalid UUID assignment, or a password outside the supported length. Validation details are included when available."
+                        "description": "Malformed JSON, unknown fields, missing or invalid values"
                     },
                     "409": {
                         "content": {
@@ -574,7 +541,7 @@
                                 }
                             }
                         },
-                        "description": "An active account already uses this email address, ignoring case."
+                        "description": "An active account already uses this email address"
                     },
                     "413": {
                         "content": {
@@ -615,7 +582,7 @@
         },
         "/api/v1/users/{id}": {
             "get": {
-                "description": "Returns an active user by UUID. Soft-deleted users are intentionally hidden and return 404. Responses are cached for up to five minutes; a cache miss or cache outage falls back to PostgreSQL.\nRequires a valid session and, if the account requires a password change, that change must be completed first. The response never includes the stored password hash.",
+                "description": "Returns an active user",
                 "operationId": "getUserByID",
                 "parameters": [
                     {
@@ -635,7 +602,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/httpapi.userResponse"
+                                    "$ref": "#/components/schemas/httpapi.CreateUserResponse"
                                 }
                             }
                         },
@@ -699,7 +666,7 @@
                 ],
                 "summary": "Get a user by ID",
                 "tags": [
-                    "users"
+                    "Users"
                 ]
             }
         },

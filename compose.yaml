@@ -5,7 +5,17 @@ services:
             dockerfile: Dockerfile.dev
         working_dir: /app
         container_name: api
-        command: ["wgo", "run", "."]
+        command:
+            - wgo
+            - -file
+            - '\.go$'
+            - -xfile
+            - '^internal/httpapi/docs/docs\.go$'
+            - -poll
+            - 1s
+            - sh
+            - -c
+            - swag init -g main.go -o internal/httpapi/docs --parseInternal --v3.1 --outputTypes go,json,yaml && go run .
         env_file:
             - .env
         volumes:

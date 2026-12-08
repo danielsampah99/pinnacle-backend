@@ -39,31 +39,26 @@ type userHandler struct {
 }
 
 type createUserRequest struct {
-	// Email is required, is limited to 255 characters, and is normalized to lowercase before persistence.
-	Email string `json:"email" binding:"required,email,max=255" format:"email" example:"ada@pinnacle.com"`
+	Email string `json:"email" binding:"required,email,max=255" format:"email" example:"dev@pinnacle.com"`
 
-	// Password is required; it must have at least 12 characters.
-	Password string `json:"password" binding:"required,min=12,max=72" format:"password" example:"correct-horse-battery"`
+	Password string `json:"password" binding:"required,min=6,max=72" format:"password" example:"12345678"`
 
-	// displayName is optional; blank values are treated as omitted.
-	DisplayName *string `json:"displayName" binding:"omitempty,max=255" example:"Test Test"`
+	DisplayName *string `json:"displayName" binding:"omitempty,max=255" example:"Dev Dev"`
 
-	// branchId is an optional branch UUID assignment and is not checked against a branch table yet.
 	BranchID *string `json:"branchId" binding:"omitnil,uuid" format:"uuid" example:"1c5f3d9d-ef56-4d4a-9c4c-c79f5b546837"`
 
-	// DepartmentID is an optional department UUID assignment and is not checked against a department table yet.
 	DepartmentID *string `json:"departmentId" binding:"omitnil,uuid" format:"uuid"`
 } // @name CreateUser
 
 type CreateUserResponse struct {
 	ID                 uuid.UUID  `json:"id" binding:"required" format:"uuid"`
 	Email              string     `json:"email" binding:"required"`
-	DisplayName        *string    `json:"displayName,omitempty"`
-	BranchID           *uuid.UUID `json:"branchId,omitempty" format:"uuid"`
-	DepartmentID       *uuid.UUID `json:"departmentId,omitempty" format:"uuid"`
+	DisplayName        *string    `json:"displayName" binding:"omitempty,min=2"`
+	BranchID           *uuid.UUID `json:"branchId" format:"uuid"`
+	DepartmentID       *uuid.UUID `json:"departmentId" format:"uuid"`
 	MustChangePassword bool       `json:"mustChangePassword" binding:"required"`
 	CreatedAt          time.Time  `json:"createdAt" binding:"required" format:"date-time"`
-	UpdatedAt          *time.Time `json:"updatedAt,omitempty" format:"date-time"`
+	UpdatedAt          *time.Time `json:"updatedAt" format:"date-time"`
 }
 
 func RegisterUserRoutes(router *gin.Engine, logger *slog.Logger, repository UserRepository, cache UserCache, requireSession gin.HandlerFunc) {
@@ -76,11 +71,6 @@ func RegisterUserRoutes(router *gin.Engine, logger *slog.Logger, repository User
 const maxJSONBodyBytes = 1 << 20
 
 func bindJSON(c *gin.Context, destination any) bool {
-	mediaType := strings.ToLower(strings.TrimSpace(strings.Split(c.GetHeader("Content-Type"), ";")[0]))
-	if mediaType != "application/json" {
-		c.JSON(http.StatusUnsupportedMediaType, errorResponse{Error: "content type must be application/json"})
-		return false
-	}
 
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxJSONBodyBytes)
 	if err := c.ShouldBindJSON(destination); err != nil {
@@ -106,10 +96,9 @@ func bindJSON(c *gin.Context, destination any) bool {
 // @Produce json
 // @Param request body CreateUser true "Account details"
 // @Success 201 {object} CreateUserResponse "The account was created. The Location header contains its resource URI."
-// @Header 201 {string} Location "Relative URI of the created user, for example /api/v1/users/{id}."
-// @Failure 400 {object} errorResponse "Malformed JSON, unknown fields, missing or invalid values, an invalid UUID assignment, or a password outside the supported length. Validation details are included when available."
+// @Failure 400 {object} errorResponse "Malformed JSON, unknown fields, missing or invalid values"
 // @Failure 413 {object} errorResponse "The JSON request body exceeds the 1 MiB limit."
-// @Failure 409 {object} errorResponse "An active account already uses this email address, ignoring case."
+// @Failure 409 {object} errorResponse "An active account already uses this email address"
 // @Failure 415 {object} errorResponse "The request Content-Type must be application/json."
 // @Failure 500 {object} errorResponse "The user could not be created because of an internal error."
 // @Router /api/v1/users [post]
@@ -128,10 +117,7 @@ func (h userHandler) create(c *gin.Context) {
 			request.DisplayName = &trimmedName
 		}
 	}
-	if len(request.Password) > 72 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body", "details": []string{"password must be at most 72 bytes"}})
-		return
-	}
+
 	branchID, branchIDValid := parseOptionalUUID(request.BranchID)
 	departmentID, departmentIDValid := parseOptionalUUID(request.DepartmentID)
 	if !branchIDValid || !departmentIDValid {
@@ -172,8 +158,7 @@ func (h userHandler) create(c *gin.Context) {
 
 // getByID GoDoc
 // @Summary Get a user by ID
-// @Description Returns an active user by UUID. Soft-deleted users are intentionally hidden and return 404. Responses are cached for up to five minutes; a cache miss or cache outage falls back to PostgreSQL.
-// @Description Requires a valid session and, if the account requires a password change, that change must be completed first. The response never includes the stored password hash.
+// @Description Returns an active user
 // @ID getUserByID
 // @Tags Users
 // @Produce json
