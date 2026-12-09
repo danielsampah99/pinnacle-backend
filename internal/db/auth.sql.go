@@ -15,29 +15,26 @@ import (
 const changeUserPassword = `-- name: ChangeUserPassword :one
 WITH updated_user AS (
     UPDATE users
-    SET password_hash = $1,
-        must_change_password = false,
-        updated_at = now()
-    WHERE id = $2
-      AND password_hash = $3
-      AND deleted_at IS NULL
-      AND EXISTS (
-          SELECT 1
-          FROM user_sessions
-          WHERE user_sessions.token_hash = $4
-            AND user_sessions.user_id = $2
-            AND user_sessions.revoked_at IS NULL
-            AND user_sessions.expires_at > now()
-      )
-    RETURNING id
-), revoked_sessions AS (
-    UPDATE user_sessions
-    SET revoked_at = now()
-    WHERE user_id IN (SELECT id FROM updated_user)
-      AND token_hash <> $4
-      AND revoked_at IS NULL
-    RETURNING token_hash
-)
+        SET password_hash = $1,
+            must_change_password = false,
+            updated_at = now()
+        WHERE id = $2
+            AND password_hash = $3
+            AND deleted_at IS NULL
+            AND EXISTS (SELECT 1
+                        FROM user_sessions
+                        WHERE user_sessions.token_hash = $4
+                          AND user_sessions.user_id = $2
+                          AND user_sessions.revoked_at IS NULL
+                          AND user_sessions.expires_at > now())
+        RETURNING id),
+     revoked_sessions AS (
+         UPDATE user_sessions
+             SET revoked_at = now()
+             WHERE user_id IN (SELECT id FROM updated_user)
+                 AND token_hash <> $4
+                 AND revoked_at IS NULL
+             RETURNING token_hash)
 SELECT id
 FROM updated_user
 `
@@ -61,6 +58,46 @@ func (q *Queries) ChangeUserPassword(ctx context.Context, arg ChangeUserPassword
 	return id, err
 }
 
+const createAuthLoginAudit = `-- name: CreateAuthLoginAudit :exec
+INSERT INTO auth_login_audits (
+    user_id,
+    email,
+    outcome,
+    failure_reason,
+    ip_address,
+    user_agent
+)
+VALUES (
+    $1,
+    $2::text,
+    $3,
+    $4,
+    NULLIF($5::text, '')::inet,
+    $6
+)
+`
+
+type CreateAuthLoginAuditParams struct {
+	UserID        uuid.NullUUID
+	Email         *string
+	Outcome       string
+	FailureReason *string
+	IpAddress     string
+	UserAgent     *string
+}
+
+func (q *Queries) CreateAuthLoginAudit(ctx context.Context, arg CreateAuthLoginAuditParams) error {
+	_, err := q.db.ExecContext(ctx, createAuthLoginAudit,
+		arg.UserID,
+		arg.Email,
+		arg.Outcome,
+		arg.FailureReason,
+		arg.IpAddress,
+		arg.UserAgent,
+	)
+	return err
+}
+
 const createUserSession = `-- name: CreateUserSession :exec
 INSERT INTO user_sessions (token_hash, user_id, expires_at)
 VALUES ($1, $2, $3)
@@ -78,7 +115,8 @@ func (q *Queries) CreateUserSession(ctx context.Context, arg CreateUserSessionPa
 }
 
 const deleteExpiredOrRevokedUserSessions = `-- name: DeleteExpiredOrRevokedUserSessions :execrows
-DELETE FROM user_sessions
+DELETE
+FROM user_sessions
 WHERE expires_at <= now()
    OR revoked_at IS NOT NULL
 `

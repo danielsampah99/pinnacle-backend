@@ -1,0 +1,1 @@
+drop table auth_login_audits;

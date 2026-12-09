@@ -32,6 +32,9 @@ type authRepositoryStub struct {
 	createSessionParams  db.CreateUserSessionParams
 	createSessionErr     error
 	createSessionCalls   int
+	authAuditParams      db.CreateAuthLoginAuditParams
+	authAuditErr         error
+	authAuditCalls       int
 	session              db.GetActiveUserSessionRow
 	sessionErr           error
 	lookedUpSessionToken []byte
@@ -60,6 +63,12 @@ func (s *loginLimiterStub) Allow(_ context.Context, clientIP string, limit int, 
 func (s *authRepositoryStub) GetActiveUserByEmail(_ context.Context, email string) (db.GetActiveUserByEmailRow, error) {
 	s.lookedUpEmail = email
 	return s.user, s.userErr
+}
+
+func (s *authRepositoryStub) CreateAuthLoginAudit(_ context.Context, params db.CreateAuthLoginAuditParams) error {
+	s.authAuditCalls++
+	s.authAuditParams = params
+	return s.authAuditErr
 }
 
 func (s *authRepositoryStub) GetActiveUserPasswordByID(context.Context, uuid.UUID) (string, error) {
@@ -127,6 +136,8 @@ func TestLoginCreatesSessionAndSessionEndpointReportsCurrentUser(t *testing.T) {
 	router := newAuthTestRouter(repository, false)
 	loginRequest := httptest.NewRequest(http.MethodPost, "/api/v1/auth/login", strings.NewReader(`{"email":"ADA@example.com","password":"`+password+`"}`))
 	loginRequest.Header.Set("Content-Type", "application/json")
+	loginRequest.Header.Set("User-Agent", "Pinnacle Test Browser/1.0")
+	loginRequest.RemoteAddr = "198.51.100.22:4567"
 	loginResponse := httptest.NewRecorder()
 	router.ServeHTTP(loginResponse, loginRequest)
 
@@ -145,6 +156,15 @@ func TestLoginCreatesSessionAndSessionEndpointReportsCurrentUser(t *testing.T) {
 	}
 	if repository.createSessionCalls != 1 || repository.createSessionParams.UserID != userID {
 		t.Fatalf("expected one session for user %s, got %+v", userID, repository.createSessionParams)
+	}
+	if repository.authAuditCalls != 1 || repository.authAuditParams.Outcome != "success" || repository.authAuditParams.FailureReason != nil {
+		t.Fatalf("expected one successful login audit, got %+v", repository.authAuditParams)
+	}
+	if !repository.authAuditParams.UserID.Valid || repository.authAuditParams.UserID.UUID != userID || repository.authAuditParams.Email == nil || *repository.authAuditParams.Email != "ada@example.com" {
+		t.Fatalf("login audit did not identify the account: %+v", repository.authAuditParams)
+	}
+	if repository.authAuditParams.IpAddress != "198.51.100.22" || repository.authAuditParams.UserAgent == nil || *repository.authAuditParams.UserAgent != "Pinnacle Test Browser/1.0" {
+		t.Fatalf("login audit did not capture client metadata: %+v", repository.authAuditParams)
 	}
 	cookies := loginResponse.Result().Cookies()
 	if len(cookies) != 1 {
@@ -206,9 +226,11 @@ func TestLoginUsesSameUnauthorizedResponseForUnknownUserAndBadPassword(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
+	wrongPasswordUserID := uuid.New()
 	tests := []struct {
 		name       string
 		repository *authRepositoryStub
+		wantUserID uuid.NullUUID
 	}{
 		{
 			name:       "unknown user",
@@ -217,9 +239,11 @@ func TestLoginUsesSameUnauthorizedResponseForUnknownUserAndBadPassword(t *testin
 		{
 			name: "wrong password",
 			repository: &authRepositoryStub{user: db.GetActiveUserByEmailRow{
+				ID:           wrongPasswordUserID,
 				Email:        "ada@example.com",
 				PasswordHash: string(passwordHash),
 			}},
+			wantUserID: uuid.NullUUID{UUID: wrongPasswordUserID, Valid: true},
 		},
 	}
 
@@ -238,12 +262,68 @@ func TestLoginUsesSameUnauthorizedResponseForUnknownUserAndBadPassword(t *testin
 			if len(response.Result().Cookies()) != 0 || test.repository.createSessionCalls != 0 {
 				t.Fatal("invalid credentials must not create a session cookie or database session")
 			}
+			if test.repository.authAuditCalls != 1 || test.repository.authAuditParams.Outcome != "failure" || test.repository.authAuditParams.FailureReason == nil || *test.repository.authAuditParams.FailureReason != "invalid_credentials" {
+				t.Fatalf("expected an invalid-credentials audit, got %+v", test.repository.authAuditParams)
+			}
+			if test.repository.authAuditParams.UserID.Valid != test.wantUserID.Valid || (test.wantUserID.Valid && test.repository.authAuditParams.UserID.UUID != test.wantUserID.UUID) {
+				t.Fatalf("audit has incorrect user association: %+v", test.repository.authAuditParams.UserID)
+			}
 			if firstBody == "" {
 				firstBody = response.Body.String()
 			} else if response.Body.String() != firstBody {
 				t.Fatalf("credential failures should be indistinguishable: %q vs %q", firstBody, response.Body.String())
 			}
 		})
+	}
+}
+
+func TestLoginDoesNotCreateSessionWhenSuccessfulAuditCannotBeStored(t *testing.T) {
+	password := "correct-horse-battery"
+	passwordHash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.MinCost)
+	if err != nil {
+		t.Fatal(err)
+	}
+	repository := &authRepositoryStub{
+		user: db.GetActiveUserByEmailRow{
+			ID:           uuid.New(),
+			Email:        "ada@example.com",
+			PasswordHash: string(passwordHash),
+		},
+		authAuditErr: errors.New("audit store unavailable"),
+	}
+	router := newAuthTestRouter(repository, false)
+	request := httptest.NewRequest(http.MethodPost, "/api/v1/auth/login", strings.NewReader(`{"email":"ada@example.com","password":"`+password+`"}`))
+	request.Header.Set("Content-Type", "application/json")
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+
+	if response.Code != http.StatusInternalServerError {
+		t.Fatalf("expected status %d when successful audit storage fails, got %d: %s", http.StatusInternalServerError, response.Code, response.Body.String())
+	}
+	if len(response.Result().Cookies()) != 0 || repository.createSessionCalls != 1 || repository.revokeSessionCalls != 1 {
+		t.Fatal("login must revoke the unissued session when its success audit cannot be stored")
+	}
+	if string(repository.revokedSessionToken) != string(repository.createSessionParams.TokenHash) {
+		t.Fatal("login did not revoke the session whose audit could not be stored")
+	}
+}
+
+func TestLoginAuditsMalformedRequest(t *testing.T) {
+	repository := &authRepositoryStub{}
+	router := newAuthTestRouter(repository, false)
+	request := httptest.NewRequest(http.MethodPost, "/api/v1/auth/login", strings.NewReader("{"))
+	request.Header.Set("Content-Type", "application/json")
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+
+	if response.Code != http.StatusBadRequest {
+		t.Fatalf("expected status %d, got %d: %s", http.StatusBadRequest, response.Code, response.Body.String())
+	}
+	if repository.authAuditCalls != 1 || repository.authAuditParams.Outcome != "failure" || repository.authAuditParams.FailureReason == nil || *repository.authAuditParams.FailureReason != "invalid_request" {
+		t.Fatalf("expected invalid-request audit, got %+v", repository.authAuditParams)
+	}
+	if repository.authAuditParams.Email != nil || repository.authAuditParams.UserID.Valid {
+		t.Fatalf("malformed request audit should not associate an account: %+v", repository.authAuditParams)
 	}
 }
 
@@ -302,9 +382,10 @@ func TestLoginRateLimiterRejectsAndFailsClosed(t *testing.T) {
 		name       string
 		limiter    *loginLimiterStub
 		wantStatus int
+		wantReason string
 	}{
-		{name: "limited", limiter: &loginLimiterStub{allowed: false}, wantStatus: http.StatusTooManyRequests},
-		{name: "limiter unavailable", limiter: &loginLimiterStub{err: errors.New("Dragonfly unavailable")}, wantStatus: http.StatusServiceUnavailable},
+		{name: "limited", limiter: &loginLimiterStub{allowed: false}, wantStatus: http.StatusTooManyRequests, wantReason: "rate_limited"},
+		{name: "limiter unavailable", limiter: &loginLimiterStub{err: errors.New("Dragonfly unavailable")}, wantStatus: http.StatusServiceUnavailable, wantReason: "rate_limiter_unavailable"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -328,6 +409,9 @@ func TestLoginRateLimiterRejectsAndFailsClosed(t *testing.T) {
 			}
 			if repository.lookedUpEmail != "" {
 				t.Fatal("rate-limited login request reached the user repository")
+			}
+			if repository.authAuditCalls != 1 || repository.authAuditParams.Outcome != "failure" || repository.authAuditParams.FailureReason == nil || *repository.authAuditParams.FailureReason != test.wantReason {
+				t.Fatalf("expected %q audit, got %+v", test.wantReason, repository.authAuditParams)
 			}
 			if test.wantStatus == http.StatusTooManyRequests && response.Header().Get("Retry-After") != "900" {
 				t.Fatalf("expected Retry-After 900, got %q", response.Header().Get("Retry-After"))

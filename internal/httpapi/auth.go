@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"log/slog"
+	"net"
 	"net/http"
 	"strconv"
 	"strings"
@@ -21,15 +22,26 @@ import (
 )
 
 const (
-	sessionCookieName = "pinnacle_session"
-	sessionTTL        = 12 * time.Hour
-	loginLimit        = 10
-	loginWindow       = 15 * time.Minute
-	authenticatedKey  = "authenticated_session"
+	sessionCookieName                  = "pinnacle_session"
+	sessionTTL                         = 12 * time.Hour
+	loginLimit                         = 10
+	loginWindow                        = 15 * time.Minute
+	authenticatedKey                   = "authenticated_session"
+	loginAuditSuccess                  = "success"
+	loginAuditFailure                  = "failure"
+	loginFailInvalidRequest            = "invalid_request"
+	loginFailPasswordTooLong           = "password_too_long"
+	loginFailInvalidCredentials        = "invalid_credentials"
+	loginFailAuthenticationUnavailable = "authentication_unavailable"
+	loginFailRateLimited               = "rate_limited"
+	loginFailRateLimiterUnavailable    = "rate_limiter_unavailable"
+	loginFailSessionToken              = "session_token_generation_failed"
+	loginFailSessionCreate             = "session_creation_failed"
 )
 
 type AuthRepository interface {
 	GetActiveUserByEmail(context.Context, string) (db.GetActiveUserByEmailRow, error)
+	CreateAuthLoginAudit(context.Context, db.CreateAuthLoginAuditParams) error
 	GetActiveUserPasswordByID(context.Context, uuid.UUID) (string, error)
 	ChangeUserPassword(context.Context, db.ChangeUserPasswordParams) (uuid.UUID, error)
 	CreateUserSession(context.Context, db.CreateUserSessionParams) error
@@ -107,7 +119,7 @@ func RegisterAuthRoutes(router *gin.Engine, logger *slog.Logger, repository Auth
 
 // Login documents session creation with email and password credentials.
 // @Summary Log in
-// @Description Validates the supplied email and password against an account that has not been soft-deleted. Login attempts are limited to 10 per network peer IP in each 15-minute window.
+// @Description Validates the supplied email and password against an account that has not been soft-deleted. Login attempts are limited to 10 per network peer IP in each 15-minute window and are recorded with their outcome, normalized email when valid, peer IP, and user-agent. Passwords and session tokens are never recorded.
 // @ID Login
 // @Tags Authentication
 // @Accept json
@@ -119,6 +131,7 @@ func RegisterAuthRoutes(router *gin.Engine, logger *slog.Logger, repository Auth
 // @Failure 401 {object} errorResponse "The email or password is incorrect, or the account has been soft-deleted."
 // @Failure 429 {object} errorResponse "Too many login attempts were made from this network peer IP; wait for the rate-limit window to expire."
 // @Failure 413 {object} errorResponse "The JSON request body exceeds the 1 MiB limit."
+// @Failure 415 {object} errorResponse "The request Content-Type must be application/json or a JSON-based media type."
 // @Failure 500 {object} errorResponse "The login could not be completed because of an internal error."
 // @Failure 503 {object} errorResponse "Login throttling is temporarily unavailable."
 // @Router /api/v1/auth/login [post]
@@ -130,37 +143,44 @@ func (h authHandler) login(c *gin.Context) {
 	if h.loginLimiter != nil {
 		allowed, err := h.loginLimiter.Allow(ctx, c.RemoteIP(), loginLimit, loginWindow)
 		if err != nil {
+			h.recordLoginAudit(c, uuid.NullUUID{}, nil, loginAuditFailure, loginFailRateLimiterUnavailable)
 			h.logger.ErrorContext(ctx, "check login rate limit", "error", err)
 			c.JSON(http.StatusServiceUnavailable, errorResponse{Error: "login is temporarily unavailable"})
 			return
 		}
 		if !allowed {
+			h.recordLoginAudit(c, uuid.NullUUID{}, nil, loginAuditFailure, loginFailRateLimited)
 			c.Header("Retry-After", strconv.Itoa(int(loginWindow.Seconds())))
 			c.JSON(http.StatusTooManyRequests, errorResponse{Error: "too many login attempts"})
 			return
 		}
 	}
 	if !bindJSON(c, &request) {
+		h.recordLoginAudit(c, uuid.NullUUID{}, nil, loginAuditFailure, loginFailInvalidRequest)
 		return
 	}
+	request.Email = strings.ToLower(strings.TrimSpace(request.Email))
 	if len(request.Password) > 72 {
+		h.recordLoginAudit(c, uuid.NullUUID{}, &request.Email, loginAuditFailure, loginFailPasswordTooLong)
 		c.JSON(http.StatusBadRequest, errorResponse{Error: "password must be at most 72 bytes"})
 		return
 	}
 
-	request.Email = strings.ToLower(strings.TrimSpace(request.Email))
 	user, err := h.repository.GetActiveUserByEmail(ctx, request.Email)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			_ = bcrypt.CompareHashAndPassword([]byte(dummyPasswordHash), []byte(request.Password))
+			h.recordLoginAudit(c, uuid.NullUUID{}, &request.Email, loginAuditFailure, loginFailInvalidCredentials)
 			h.invalidCredentialsResponse(c)
 			return
 		}
 		h.logger.ErrorContext(ctx, "look up user for login", "error", err)
+		h.recordLoginAudit(c, uuid.NullUUID{}, &request.Email, loginAuditFailure, loginFailAuthenticationUnavailable)
 		c.JSON(http.StatusInternalServerError, errorResponse{Error: "could not log in"})
 		return
 	}
 	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(request.Password)); err != nil {
+		h.recordLoginAudit(c, uuid.NullUUID{UUID: user.ID, Valid: true}, &request.Email, loginAuditFailure, loginFailInvalidCredentials)
 		h.invalidCredentialsResponse(c)
 		return
 	}
@@ -168,6 +188,7 @@ func (h authHandler) login(c *gin.Context) {
 	token, err := newSessionToken()
 	if err != nil {
 		h.logger.ErrorContext(ctx, "generate login session token", "error", err)
+		h.recordLoginAudit(c, uuid.NullUUID{UUID: user.ID, Valid: true}, &request.Email, loginAuditFailure, loginFailSessionToken)
 		c.JSON(http.StatusInternalServerError, errorResponse{Error: "could not log in"})
 		return
 	}
@@ -179,6 +200,14 @@ func (h authHandler) login(c *gin.Context) {
 		ExpiresAt: expiresAt,
 	}); err != nil {
 		h.logger.ErrorContext(ctx, "create login session", "user_id", user.ID, "error", err)
+		h.recordLoginAudit(c, uuid.NullUUID{UUID: user.ID, Valid: true}, &request.Email, loginAuditFailure, loginFailSessionCreate)
+		c.JSON(http.StatusInternalServerError, errorResponse{Error: "could not log in"})
+		return
+	}
+	if err := h.recordLoginAudit(c, uuid.NullUUID{UUID: user.ID, Valid: true}, &request.Email, loginAuditSuccess, ""); err != nil {
+		if revokeErr := h.repository.RevokeUserSession(ctx, tokenHash); revokeErr != nil {
+			h.logger.ErrorContext(ctx, "revoke login session after audit failure", "user_id", user.ID, "error", revokeErr)
+		}
 		c.JSON(http.StatusInternalServerError, errorResponse{Error: "could not log in"})
 		return
 	}
@@ -193,6 +222,38 @@ func (h authHandler) login(c *gin.Context) {
 		},
 		ExpiresAt: expiresAt,
 	})
+}
+
+func (h authHandler) recordLoginAudit(c *gin.Context, userID uuid.NullUUID, email *string, outcome, failureReason string) error {
+	var userAgent *string
+	if value := c.Request.UserAgent(); value != "" {
+		if len([]rune(value)) > 1024 {
+			value = string([]rune(value)[:1024])
+		}
+		userAgent = &value
+	}
+
+	ipAddress := ""
+	if value := net.ParseIP(c.RemoteIP()); value != nil {
+		ipAddress = value.String()
+	}
+
+	var reason *string
+	if failureReason != "" {
+		reason = &failureReason
+	}
+	err := h.repository.CreateAuthLoginAudit(c.Request.Context(), db.CreateAuthLoginAuditParams{
+		UserID:        userID,
+		Email:         email,
+		Outcome:       outcome,
+		FailureReason: reason,
+		IpAddress:     ipAddress,
+		UserAgent:     userAgent,
+	})
+	if err != nil {
+		h.logger.ErrorContext(c.Request.Context(), "record login audit", "outcome", outcome, "failure_reason", failureReason, "error", err)
+	}
+	return err
 }
 
 // Session GoDoc  documents the current Login state for the request's session cookie.

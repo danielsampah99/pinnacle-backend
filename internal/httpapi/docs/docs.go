@@ -239,7 +239,7 @@ const docTemplate = `{
     "paths": {
         "/api/v1/auth/login": {
             "post": {
-                "description": "Validates the supplied email and password against an account that has not been soft-deleted. Login attempts are limited to 10 per network peer IP in each 15-minute window.",
+                "description": "Validates the supplied email and password against an account that has not been soft-deleted. Login attempts are limited to 10 per network peer IP in each 15-minute window and are recorded with their outcome, normalized email when valid, peer IP, and user-agent. Passwords and session tokens are never recorded.",
                 "operationId": "Login",
                 "requestBody": {
                     "content": {
@@ -302,6 +302,16 @@ const docTemplate = `{
                             }
                         },
                         "description": "The JSON request body exceeds the 1 MiB limit."
+                    },
+                    "415": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The request Content-Type must be application/json or a JSON-based media type."
                     },
                     "429": {
                         "content": {

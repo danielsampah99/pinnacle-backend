@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"mime"
 	"net/http"
 	"strings"
 	"time"
@@ -71,6 +72,12 @@ func RegisterUserRoutes(router *gin.Engine, logger *slog.Logger, repository User
 const maxJSONBodyBytes = 1 << 20
 
 func bindJSON(c *gin.Context, destination any) bool {
+
+	contentType, _, err := mime.ParseMediaType(c.GetHeader("Content-Type"))
+	if err != nil || (contentType != "application/json" && !strings.HasSuffix(contentType, "+json")) {
+		c.JSON(http.StatusUnsupportedMediaType, errorResponse{Error: "Content-Type must be application/json"})
+		return false
+	}
 
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxJSONBodyBytes)
 	if err := c.ShouldBindJSON(destination); err != nil {

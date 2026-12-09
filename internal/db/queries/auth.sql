@@ -4,6 +4,24 @@ FROM users
 WHERE lower(email) = lower($1)
   AND deleted_at IS NULL;
 
+-- name: CreateAuthLoginAudit :exec
+INSERT INTO auth_login_audits (
+    user_id,
+    email,
+    outcome,
+    failure_reason,
+    ip_address,
+    user_agent
+)
+VALUES (
+    sqlc.narg('user_id'),
+    sqlc.narg('email')::text,
+    sqlc.arg('outcome'),
+    sqlc.narg('failure_reason'),
+    NULLIF(sqlc.arg('ip_address')::text, '')::inet,
+    sqlc.narg('user_agent')
+);
+
 -- name: GetActiveUserPasswordByID :one
 SELECT password_hash
 FROM users

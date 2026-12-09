@@ -14,3 +14,8 @@ sql:
                     go_type:
                         type: "string"
                         pointer: true
+                  - db_type: "inet"
+                    nullable: true
+                    go_type:
+                        type: "string"
+                        pointer: true

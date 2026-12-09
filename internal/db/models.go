@@ -11,6 +11,17 @@ import (
 	"github.com/google/uuid"
 )
 
+type AuthLoginAudit struct {
+	ID            uuid.UUID
+	UserID        uuid.NullUUID
+	Email         sql.NullString
+	Outcome       string
+	FailureReason *string
+	IpAddress     *string
+	UserAgent     *string
+	CreatedAt     time.Time
+}
+
 type User struct {
 	ID                 uuid.UUID
 	Email              string
