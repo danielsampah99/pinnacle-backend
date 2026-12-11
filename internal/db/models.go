@@ -22,6 +22,33 @@ type AuthLoginAudit struct {
 	CreatedAt     time.Time
 }
 
+type Branch struct {
+	ID           uuid.UUID
+	Code         string
+	Name         string
+	Description  *string
+	IsHeadOffice bool
+	CreatedAt    time.Time
+	CreatedBy    uuid.NullUUID
+	UpdatedAt    sql.NullTime
+	UpdatedBy    uuid.NullUUID
+	DeletedAt    sql.NullTime
+	DeletedBy    uuid.NullUUID
+}
+
+type Department struct {
+	ID          uuid.UUID
+	Code        string
+	Name        string
+	Description *string
+	CreatedAt   time.Time
+	CreatedBy   uuid.NullUUID
+	UpdatedAt   sql.NullTime
+	UpdatedBy   uuid.NullUUID
+	DeletedAt   sql.NullTime
+	DeletedBy   uuid.NullUUID
+}
+
 type User struct {
 	ID                 uuid.UUID
 	Email              string

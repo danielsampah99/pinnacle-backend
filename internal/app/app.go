@@ -67,6 +67,8 @@ func Run(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 	userCache := dragonflyCache{client: cache}
 	sessionMiddleware := httpapi.RegisterAuthRoutes(router, logger, queries, cfg.SessionCookieSecure, dragonflyLoginLimiter{client: cache}, userCache)
 	httpapi.RegisterUserRoutes(router, logger, queries, userCache, sessionMiddleware)
+	httpapi.RegisterSystemSetupRoutes(router, logger, queries, sessionMiddleware)
+
 	server := &http.Server{
 		Addr:              cfg.ListenAddr,
 		Handler:           router,

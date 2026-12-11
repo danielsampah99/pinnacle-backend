@@ -33,6 +33,60 @@ components:
           example: true
           type: boolean
       type: object
+    BranchListItem:
+      properties:
+        code:
+          type: string
+        description:
+          type: string
+        id:
+          format: uuid
+          type: string
+        isHeadOffice:
+          type: boolean
+        name:
+          type: string
+      type: object
+    BranchListResponse:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/BranchListItem'
+          type: array
+          uniqueItems: false
+        hasMore:
+          type: boolean
+        nextCursor:
+          format: uuid
+          type: string
+      type: object
+    BranchResponse:
+      properties:
+        code:
+          example: FINANCE
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          type: string
+        description:
+          example: Finance department
+          type: string
+        id:
+          format: uuid
+          type: string
+        isHeadOffice:
+          type: boolean
+        name:
+          example: Finance
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        updatedBy:
+          type: string
+      type: object
     ChangePasswordRequest:
       properties:
         currentPassword:
@@ -47,6 +101,52 @@ components:
       required:
       - currentPassword
       - newPassword
+      type: object
+    CreateBranchRequest:
+      properties:
+        code:
+          example: NORTH-01
+          maxLength: 64
+          type: string
+        description:
+          example: Northern regional office
+          maxLength: 1000
+          type: string
+        isHeadOffice:
+          example: false
+          type: boolean
+        name:
+          example: North Branch
+          maxLength: 255
+          minLength: 2
+          type: string
+      required:
+      - code
+      - name
+      type: object
+    CreateBranchResponse:
+      properties:
+        id:
+          type: string
+      type: object
+    CreateDepartmentRequest:
+      properties:
+        code:
+          example: FINANCE
+          maxLength: 64
+          type: string
+        description:
+          example: Finance department
+          maxLength: 1000
+          type: string
+        name:
+          example: Finance
+          maxLength: 255
+          minLength: 2
+          type: string
+      required:
+      - code
+      - name
       type: object
     CreateUser:
       properties:
@@ -75,6 +175,56 @@ components:
       required:
       - email
       - password
+      type: object
+    DepartmentListItem:
+      properties:
+        code:
+          type: string
+        description:
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+      type: object
+    DepartmentListResponse:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/DepartmentListItem'
+          type: array
+          uniqueItems: false
+        hasMore:
+          type: boolean
+        nextCursor:
+          format: uuid
+          type: string
+      type: object
+    DepartmentResponse:
+      properties:
+        code:
+          example: FINANCE
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          type: string
+        description:
+          example: Finance department
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          example: Finance
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        updatedBy:
+          type: string
       type: object
     LoginRequest:
       properties:
@@ -364,6 +514,639 @@ paths:
       summary: Get the current session
       tags:
       - Authentication
+  /api/v1/branches:
+    get:
+      description: |-
+        Returns top 100 branches by default.
+        Supply `isHeadOffice=true` or `false` to filter head-office status and `all=true` or `false` for unpaginated list
+        For a cursor-based pagination, set pass the returned `nextCursor` as `cursor`.
+      operationId: listBranches
+      parameters:
+      - description: Filter branches by head-office status
+        in: query
+        name: isHeadOffice
+        schema:
+          type: boolean
+      - description: Set true to request an unpaginated list of departments.
+        in: query
+        name: all
+        schema:
+          type: boolean
+      - description: last id of the previous page to continue the next fetch.
+        in: query
+        name: cursor
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BranchListResponse'
+          description: The branch collection and optional continuation cursor.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: A filter, cursor, or pagination option is invalid.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The branches could not be retrieved because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: List branches
+      tags:
+      - Branches
+    post:
+      description: Creates a branch. Codes are trimmed, normalized to uppercase, and
+        unique among non-deleted branches. `isHeadOffice` defaults to false. The authenticated
+        session supplies the creator; the response includes that user's ID and name.
+        Audit fields are never accepted from the request.
+      operationId: createBranch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBranchRequest'
+              description: Branch details
+              summary: request
+        description: Branch details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateBranchResponse'
+          description: The branch was created and its resource URI is returned in
+            Location.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, or invalid code, name, or description.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: A non-deleted branch already uses this code.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The branch could not be created because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Create a branch
+      tags:
+      - Branches
+  /api/v1/branches/{id}:
+    delete:
+      description: Deletes the branch
+      operationId: deleteBranch
+      parameters:
+      - description: Branch id
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "204":
+          description: The branch was deleted.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid, non-zero UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No non-deleted branch exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The branch could not be deleted because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Delete a branch
+      tags:
+      - Branches
+    get:
+      description: Returns one  active branch, including its head-office status and
+        creator/updater.
+      operationId: getBranchByID
+      parameters:
+      - description: Branch id
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BranchResponse'
+          description: The requested branch.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid, non-zero UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active branch exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The branch could not be retrieved because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Get a branch
+      tags:
+      - Branches
+    put:
+      description: Replaces the branch code, name, description, and head-office status.
+      operationId: updateBranch
+      parameters:
+      - description: Branch id
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBranchRequest'
+              description: Replacement branch details
+              summary: request
+        description: Replacement branch details
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateBranchResponse'
+          description: The updated branch.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, invalid path ID, or invalid
+            field values.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No non-deleted branch exists with this ID.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: A non-deleted branch already uses this code.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The branch could not be updated because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Update a branch
+      tags:
+      - Branches
+  /api/v1/departments:
+    get:
+      description: Returns all active departments.
+      operationId: listDepartments
+      parameters:
+      - description: Set true to get an unpaginated list of departments; 100 per fetch
+        in: query
+        name: all
+        schema:
+          type: boolean
+      - description: ID after which to continue the page
+        in: query
+        name: cursor
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepartmentListResponse'
+          description: The department collection and optional continuation cursor.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: A filter, cursor option is invalid.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The departments could not be retrieved because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: List departments
+      tags:
+      - Departments
+    post:
+      description: Creates a department.
+      operationId: createDepartment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDepartmentRequest'
+              description: Department details
+              summary: request
+        description: Department details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateBranchResponse'
+          description: The department was created and its resource URI is returned
+            in Location.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, or invalid code, name, or description.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: A non-deleted department already uses this code.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The department could not be created because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Create a department
+      tags:
+      - Departments
+  /api/v1/departments/{id}:
+    delete:
+      description: Deletes the department
+      operationId: deleteDepartment
+      parameters:
+      - description: Department id
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "204":
+          description: The department was deleted.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid, non-zero UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active department exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The department could not be deleted because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Delete a department
+      tags:
+      - Departments
+    get:
+      description: Returns one active department, including creator/updater IDs and
+        names when present.
+      operationId: getDepartmentByID
+      parameters:
+      - description: Department id
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepartmentResponse'
+          description: The requested department.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid, non-zero UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active department exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The department could not be retrieved because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Get a department
+      tags:
+      - Departments
+    put:
+      description: Replaces the department's details code, name, and description.
+      operationId: updateDepartment
+      parameters:
+      - description: Department id
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDepartmentRequest'
+              description: Replacement department details
+              summary: request
+        description: Replacement department details
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateBranchResponse'
+          description: The updated department.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, invalid path ID, or invalid
+            field values.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active department exists with this ID.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: A active department already uses this code.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The department could not be updated because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Update a department
+      tags:
+      - Departments
   /api/v1/users:
     post:
       description: Creates a user and returns its public account representation. Email
