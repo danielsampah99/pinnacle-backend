@@ -25,6 +25,9 @@ tmp/
 *.log
 .DS_Store
 Thumbs.db
+*.dfs
+*.rdb
+*.redis
 
 # IDE-local state
 .idea/

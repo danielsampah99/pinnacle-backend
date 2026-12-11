@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -19,6 +20,7 @@ import (
 
 const (
 	systemSetupsMaxPageSize = 100
+	systemSetupsCacheTTL    = 1 * time.Hour
 )
 
 type SystemSetupsRepository interface {
@@ -36,9 +38,16 @@ type SystemSetupsRepository interface {
 	DeleteDepartment(context.Context, db.DeleteDepartmentParams) error
 }
 
+type SystemSetupsCache interface {
+	Get(context.Context, string) (string, bool, error)
+	Set(context.Context, string, string, time.Duration) error
+	Delete(context.Context, string) error
+}
+
 type systemSetupsHandler struct {
 	logger     *slog.Logger
 	repository SystemSetupsRepository
+	cache      SystemSetupsCache
 }
 
 type ListBranchesQuery struct {
@@ -114,8 +123,8 @@ type DepartmentListResponse struct {
 	HasMore    bool                 `json:"hasMore"`
 } // @name DepartmentListResponse
 
-func RegisterSystemSetupRoutes(router *gin.Engine, logger *slog.Logger, repository SystemSetupsRepository, requireSession gin.HandlerFunc) {
-	handler := systemSetupsHandler{logger: logger, repository: repository}
+func RegisterSystemSetupRoutes(router *gin.Engine, logger *slog.Logger, repository SystemSetupsRepository, cache SystemSetupsCache, requireSession gin.HandlerFunc) {
+	handler := systemSetupsHandler{logger: logger, repository: repository, cache: cache}
 	branches := router.Group("/api/v1/branches")
 	branches.Use(requireSession)
 	branches.POST("", handler.createBranch)
@@ -181,6 +190,8 @@ func (h systemSetupsHandler) createBranch(c *gin.Context) {
 		return
 	}
 
+	h.invalidateBranchLists(ctx)
+
 	c.Header("Location", fmt.Sprintf("/api/v1/branches/%s", result.String()))
 	c.JSON(http.StatusCreated, gin.H{"id": result.String()})
 }
@@ -225,6 +236,12 @@ func (h systemSetupsHandler) listBranches(c *gin.Context) {
 	headOffice := sql.NullBool{Bool: query.IsHeadOffice, Valid: true}
 
 	if query.All {
+		if cached, found := h.listActiveBranchesCache(ctx, query.IsHeadOffice); found {
+
+			c.JSON(http.StatusOK, cached)
+			return
+		}
+
 		branches, err := h.repository.ListActiveBranches(ctx, headOffice)
 		if err != nil {
 			handleApiError(c, h.logger, err, "", "")
@@ -242,6 +259,8 @@ func (h systemSetupsHandler) listBranches(c *gin.Context) {
 				IsHeadOffice: row.IsHeadOffice,
 			})
 		}
+
+		h.writeActiveBranchesListCache(ctx, response, query.IsHeadOffice)
 	} else {
 		branches, err := h.repository.ListInfiniteActiveBranches(ctx, db.ListInfiniteActiveBranchesParams{
 			IsHeadOffice: headOffice, CursorID: cursorID,
@@ -375,6 +394,8 @@ func (h systemSetupsHandler) updateBranch(c *gin.Context) {
 		return
 	}
 
+	h.invalidateBranchLists(ctx)
+
 	c.JSON(http.StatusOK, gin.H{"id": result.String()})
 }
 
@@ -413,6 +434,8 @@ func (h systemSetupsHandler) deleteBranch(c *gin.Context) {
 		handleApiError(c, h.logger, err, "branch", "")
 		return
 	}
+
+	h.invalidateBranchLists(c.Request.Context())
 
 	c.Status(http.StatusNoContent)
 }
@@ -464,6 +487,8 @@ func (h systemSetupsHandler) createDepartment(c *gin.Context) {
 		return
 	}
 
+	h.invalidateDepartmentList(ctx)
+
 	c.Header("Location", "/api/v1/departments/"+result.String())
 	c.JSON(http.StatusCreated, gin.H{"id": result.String()})
 }
@@ -503,6 +528,13 @@ func (h systemSetupsHandler) listDepartments(c *gin.Context) {
 	response := DepartmentListResponse{Data: make([]DepartmentListItem, 0)}
 
 	if query.All {
+		h.logger.InfoContext(ctx, "query all true has been set")
+
+		if cached, found := h.listActiveDepartmentsCache(ctx); found {
+			c.JSON(http.StatusOK, cached)
+			return
+		}
+
 		departments, err := h.repository.ListActiveDepartments(ctx)
 		if err != nil {
 			handleApiError(c, h.logger, err, "", "")
@@ -517,6 +549,8 @@ func (h systemSetupsHandler) listDepartments(c *gin.Context) {
 				Description: row.Description,
 			})
 		}
+
+		h.writeActiveDepartmentsListCache(ctx, response)
 	} else {
 		departments, err := h.repository.ListInfiniteActiveDepartments(ctx, cursorID)
 		if err != nil {
@@ -606,6 +640,8 @@ func (h systemSetupsHandler) getDepartmentByID(c *gin.Context) {
 // @Router /api/v1/departments/{id} [put]
 func (h systemSetupsHandler) updateDepartment(c *gin.Context) {
 
+	ctx := c.Request.Context()
+
 	departmentID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, errorResponse{Error: "invalid department"})
@@ -631,11 +667,13 @@ func (h systemSetupsHandler) updateDepartment(c *gin.Context) {
 		UpdatedBy:   uuid.NullUUID{UUID: user.ID, Valid: true},
 	}
 
-	result, err := h.repository.UpdateDepartment(c.Request.Context(), department)
+	result, err := h.repository.UpdateDepartment(ctx, department)
 	if err != nil {
 		handleApiError(c, h.logger, err, "department", "departments_active_code_lower_unique_idx")
 		return
 	}
+
+	h.invalidateDepartmentList(ctx)
 
 	c.JSON(http.StatusOK, gin.H{"id": result.String()})
 }
@@ -657,6 +695,8 @@ func (h systemSetupsHandler) updateDepartment(c *gin.Context) {
 // @Router /api/v1/departments/{id} [delete]
 func (h systemSetupsHandler) deleteDepartment(c *gin.Context) {
 
+	ctx := c.Request.Context()
+
 	departmentID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, errorResponse{Error: "invalid department"})
@@ -669,14 +709,121 @@ func (h systemSetupsHandler) deleteDepartment(c *gin.Context) {
 		return
 	}
 
-	if err := h.repository.DeleteDepartment(c.Request.Context(), db.DeleteDepartmentParams{
+	if err := h.repository.DeleteDepartment(ctx, db.DeleteDepartmentParams{
 		ID: departmentID, DeletedBy: uuid.NullUUID{UUID: user.ID, Valid: true},
 	}); err != nil {
 		handleApiError(c, h.logger, err, "department", "")
 		return
 	}
 
+	h.invalidateDepartmentList(ctx)
+
 	c.Status(http.StatusNoContent)
+}
+
+const listActiveDepartmentsCacheKey = "departments:all"
+
+func listActiveBranchesCacheKey(isHeadOffice bool) string {
+	return fmt.Sprintf("branches:all:is_head_office:%t", isHeadOffice)
+}
+
+func (h systemSetupsHandler) listActiveBranchesCache(ctx context.Context, isHeadOffice bool) (BranchListResponse, bool) {
+	if h.cache == nil {
+		return BranchListResponse{}, false
+	}
+
+	cached, found, err := h.cache.Get(ctx, listActiveBranchesCacheKey(isHeadOffice))
+	if err != nil {
+		h.logger.WarnContext(ctx, "read active branches list cache", "error", err)
+		return BranchListResponse{}, false
+	}
+
+	if !found {
+		return BranchListResponse{}, false
+	}
+
+	var response BranchListResponse
+	if err := json.Unmarshal([]byte(cached), &response); err != nil {
+		h.logger.WarnContext(ctx, "decode branches list cache", "error", err)
+		h.invalidateBranchLists(ctx)
+		return BranchListResponse{}, false
+	}
+
+	return response, found
+}
+
+func (h systemSetupsHandler) listActiveDepartmentsCache(ctx context.Context) (DepartmentListResponse, bool) {
+	if h.cache == nil {
+		return DepartmentListResponse{}, false
+	}
+
+	cached, found, err := h.cache.Get(ctx, listActiveDepartmentsCacheKey)
+	if err != nil {
+		h.logger.WarnContext(ctx, "read active departments list cache", "error", err)
+		return DepartmentListResponse{}, false
+	}
+
+	if !found {
+		return DepartmentListResponse{}, false
+	}
+
+	var response DepartmentListResponse
+	if err := json.Unmarshal([]byte(cached), &response); err != nil {
+		h.logger.WarnContext(ctx, "decode department list cache", "error", err)
+		h.invalidateDepartmentList(ctx)
+		return DepartmentListResponse{}, false
+	}
+
+	return response, found
+}
+
+func (h systemSetupsHandler) writeActiveBranchesListCache(ctx context.Context, response BranchListResponse, isHeadOffice bool) {
+	if h.cache == nil {
+		return
+	}
+
+	encoded, err := json.Marshal(response)
+	if err != nil {
+		h.logger.WarnContext(ctx, "encode branches list cache", "error", err)
+		return
+	}
+
+	if err := h.cache.Set(ctx, listActiveBranchesCacheKey(isHeadOffice), string(encoded), systemSetupsCacheTTL); err != nil {
+		h.logger.WarnContext(ctx, "write branches list cache", "error", err)
+	}
+}
+
+func (h systemSetupsHandler) writeActiveDepartmentsListCache(ctx context.Context, response DepartmentListResponse) {
+	if h.cache == nil {
+		return
+	}
+
+	encoded, err := json.Marshal(response)
+	if err != nil {
+		h.logger.WarnContext(ctx, "encode system setup list cache", "error", err)
+		return
+	}
+	if err := h.cache.Set(ctx, listActiveDepartmentsCacheKey, string(encoded), systemSetupsCacheTTL); err != nil {
+		h.logger.WarnContext(ctx, "write system setup list cache", "error", err)
+	}
+}
+
+func (h systemSetupsHandler) deleteSystemSetupsCacheEntry(ctx context.Context, key string) {
+	if h.cache == nil {
+		return
+	}
+	if err := h.cache.Delete(ctx, key); err != nil {
+		h.logger.WarnContext(ctx, "delete system setup list cache entry", "cache_key", key, "error", err)
+	}
+}
+
+func (h systemSetupsHandler) invalidateBranchLists(ctx context.Context) {
+	h.deleteSystemSetupsCacheEntry(ctx, listActiveBranchesCacheKey(false))
+	h.deleteSystemSetupsCacheEntry(ctx, listActiveBranchesCacheKey(true))
+}
+
+func (h systemSetupsHandler) invalidateDepartmentList(ctx context.Context) {
+	h.deleteSystemSetupsCacheEntry(ctx, listActiveDepartmentsCacheKey)
 }
 
 func handleApiError(c *gin.Context, logger *slog.Logger, err error, resource, uniqueConstraint string) {

@@ -26,6 +26,10 @@ coverage*
 .cache/
 tmp/
 *.log
+*.dfs
+*.rdb
+*.redis
+core
 
 # Operating system files
 .DS_Store
