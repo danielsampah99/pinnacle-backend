@@ -22,6 +22,31 @@ type AuthLoginAudit struct {
 	CreatedAt     time.Time
 }
 
+type Bank struct {
+	ID        uuid.UUID
+	Name      string
+	Prefix    string
+	SwiftCode string
+	CreatedAt time.Time
+	CreatedBy uuid.NullUUID
+	UpdatedAt sql.NullTime
+	UpdatedBy uuid.NullUUID
+	DeletedAt sql.NullTime
+	DeletedBy uuid.NullUUID
+}
+
+type BankBranch struct {
+	ID        uuid.UUID
+	BankID    uuid.UUID
+	Name      string
+	CreatedAt time.Time
+	CreatedBy uuid.NullUUID
+	UpdatedAt sql.NullTime
+	UpdatedBy uuid.NullUUID
+	DeletedAt sql.NullTime
+	DeletedBy uuid.NullUUID
+}
+
 type Branch struct {
 	ID           uuid.UUID
 	Code         string

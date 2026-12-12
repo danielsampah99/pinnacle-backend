@@ -33,6 +33,102 @@ components:
           example: true
           type: boolean
       type: object
+    BankBranchListItem:
+      properties:
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+      type: object
+    BankBranchListResponse:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/BankBranchListItem'
+          type: array
+          uniqueItems: false
+        hasMore:
+          type: boolean
+        nextCursor:
+          format: uuid
+          type: string
+      type: object
+    BankBranchResponse:
+      properties:
+        bankId:
+          format: uuid
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        updatedBy:
+          type: string
+      type: object
+    BankListItem:
+      properties:
+        activeBranchCount:
+          type: integer
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        prefix:
+          type: string
+        swiftCode:
+          type: string
+      type: object
+    BankListResponse:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/BankListItem'
+          type: array
+          uniqueItems: false
+        hasMore:
+          type: boolean
+        nextCursor:
+          format: uuid
+          type: string
+      type: object
+    BankResponse:
+      properties:
+        branches:
+          items:
+            $ref: '#/components/schemas/BankBranchListItem'
+          type: array
+          uniqueItems: false
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        prefix:
+          type: string
+        swiftCode:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        updatedBy:
+          type: string
+      type: object
     BranchListItem:
       properties:
         code:
@@ -101,6 +197,37 @@ components:
       required:
       - currentPassword
       - newPassword
+      type: object
+    CreateBankBranchRequest:
+      properties:
+        name:
+          example: Downtown Branch
+          maxLength: 255
+          minLength: 2
+          type: string
+      required:
+      - name
+      type: object
+    CreateBankRequest:
+      properties:
+        name:
+          example: Pinnacle Bank
+          maxLength: 255
+          minLength: 2
+          type: string
+        prefix:
+          example: PIN
+          maxLength: 64
+          type: string
+        swiftCode:
+          example: CAL33
+          maxLength: 11
+          minLength: 8
+          type: string
+      required:
+      - name
+      - prefix
+      - swiftCode
       type: object
     CreateBranchRequest:
       properties:
@@ -514,6 +641,655 @@ paths:
       summary: Get the current session
       tags:
       - Authentication
+  /api/v1/banks:
+    get:
+      description: Returns active banks with the count of their active branches.
+      operationId: listBanks
+      parameters:
+      - description: Return the complete active bank collection.
+        in: query
+        name: all
+        schema:
+          type: boolean
+      - description: Last bank ID from the previous page.
+        in: query
+        name: cursor
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankListResponse'
+          description: The active banks and active branch counts.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The query parameters are invalid.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The banks could not be retrieved because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: List banks
+      tags:
+      - Banks
+    post:
+      description: Creates an active bank.
+      operationId: createBank
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBankRequest'
+              description: Bank details
+              summary: request
+        description: Bank details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateBranchResponse'
+          description: The bank was created and its resource URI is returned in Location.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, or invalid bank fields.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The bank could not be created because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Create a bank
+      tags:
+      - Banks
+  /api/v1/banks/{bankId}:
+    delete:
+      description: Deletes the bank.
+      operationId: deleteBank
+      parameters:
+      - description: Bank UUID
+        in: path
+        name: bankId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "204":
+          description: The bank was deleted.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid, non-zero UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active bank exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The bank could not be deleted because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Delete a bank
+      tags:
+      - Banks
+    get:
+      description: Returns an active bank, its creator/updater names, and all of its
+        active branches.
+      operationId: getBankByID
+      parameters:
+      - description: Bank id
+        in: path
+        name: bankId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankResponse'
+          description: The bank and its active branches.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid, non-zero UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active bank exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The bank could not be retrieved because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Get a bank
+      tags:
+      - Banks
+    put:
+      description: Updates the bank's details.
+      operationId: updateBank
+      parameters:
+      - description: Bank id
+        in: path
+        name: bankId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBankRequest'
+              description: Replacement bank details
+              summary: request
+        description: Replacement bank details
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateBranchResponse'
+          description: The updated bank bankId.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, invalid path id, or invalid
+            bank fields.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active bank exists with this id.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The bank could not be updated because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Update a bank
+      tags:
+      - Banks
+  /api/v1/banks/{bankId}/branches:
+    get:
+      description: |-
+        Returns active branches belonging to an active bank. By default, returns an id cursor page of up to 100 branches.
+        Use `cursor` with the previous response's `nextCursor` to continue. Set `all=true` for the complete collection, intended for dropdowns.
+      operationId: listBankBranches
+      parameters:
+      - description: Parent bank id
+        in: path
+        name: bankId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      - description: Return the complete active branch collection.
+        in: query
+        name: all
+        schema:
+          type: boolean
+      - description: Last branch id from the previous page.
+        in: query
+        name: cursor
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankBranchListResponse'
+          description: The active branches for this bank.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path or query parameters are invalid.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active parent bank exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The bank branches could not be retrieved because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: List a bank's branches
+      tags:
+      - Bank Branches
+    post:
+      description: Creates a branch under the active bank identified by `bankId`.
+      operationId: createBankBranch
+      parameters:
+      - description: Parent bank UUID
+        in: path
+        name: bankId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBankBranchRequest'
+              description: Branch details
+              summary: request
+        description: Branch details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateBranchResponse'
+          description: The branch was created and its nested resource URI is returned
+            in Location.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, invalid parent ID, or invalid
+            branch name.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active parent bank exists with this ID.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The bank branch could not be created because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Create a bank branch
+      tags:
+      - Bank Branches
+  /api/v1/banks/{bankId}/branches/{branchId}:
+    delete:
+      description: Deletes the branch under the specified active bank.
+      operationId: deleteBankBranch
+      parameters:
+      - description: Parent bank id
+        in: path
+        name: bankId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      - description: Bank branch id
+        in: path
+        name: branchId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "204":
+          description: The bank branch was deleted.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: A path parameter is not a valid, non-zero id.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active branch exists under this active bank with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The bank branch could not be deleted because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Delete a bank branch
+      tags:
+      - Bank Branches
+    get:
+      description: Returns one active branch, including its parent bank id and creator/updater
+        names.
+      operationId: getBankBranchByID
+      parameters:
+      - description: Parent bank id
+        in: path
+        name: bankId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      - description: Bank branch id
+        in: path
+        name: branchId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankBranchResponse'
+          description: The requested branch.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: A path parameter is not a valid, non-zero UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active branch exists under this active bank with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The bank branch could not be retrieved because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Get a bank branch
+      tags:
+      - Bank Branches
+    put:
+      description: Replaces the branch name. The parent bank is fixed.
+      operationId: updateBankBranch
+      parameters:
+      - description: Parent bank id
+        in: path
+        name: bankId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      - description: Bank branch id
+        in: path
+        name: branchId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBankBranchRequest'
+              description: Replacement branch details
+              summary: request
+        description: Replacement branch details
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateBranchResponse'
+          description: The updated bank branch ID.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, invalid path IDs, or invalid
+            branch name.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active branch exists under this active bank with this ID.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The bank branch could not be updated because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Update a bank branch
+      tags:
+      - Bank Branches
   /api/v1/branches:
     get:
       description: |-
