@@ -74,6 +74,18 @@ type Department struct {
 	DeletedBy   uuid.NullUUID
 }
 
+type District struct {
+	ID        uuid.UUID
+	RegionID  uuid.UUID
+	Name      string
+	CreatedAt time.Time
+	CreatedBy uuid.NullUUID
+	UpdatedAt sql.NullTime
+	UpdatedBy uuid.NullUUID
+	DeletedAt sql.NullTime
+	DeletedBy uuid.NullUUID
+}
+
 type Occupation struct {
 	ID          uuid.UUID
 	Name        string
@@ -85,6 +97,17 @@ type Occupation struct {
 	UpdatedBy   uuid.NullUUID
 	DeletedAt   sql.NullTime
 	DeletedBy   uuid.NullUUID
+}
+
+type Region struct {
+	ID        uuid.UUID
+	Name      string
+	CreatedAt time.Time
+	CreatedBy uuid.NullUUID
+	UpdatedAt sql.NullTime
+	UpdatedBy uuid.NullUUID
+	DeletedAt sql.NullTime
+	DeletedBy uuid.NullUUID
 }
 
 type User struct {

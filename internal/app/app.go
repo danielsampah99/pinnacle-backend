@@ -70,6 +70,7 @@ func Run(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 	httpapi.RegisterSystemSetupRoutes(router, logger, queries, userCache, sessionMiddleware)
 	httpapi.RegisterBankRoutes(router, logger, queries, userCache, sessionMiddleware)
 	httpapi.RegisterOccupationRoutes(router, logger, queries, userCache, sessionMiddleware)
+	httpapi.RegisterRegionRoutes(router, logger, queries, userCache, sessionMiddleware)
 
 	server := &http.Server{
 		Addr:              cfg.ListenAddr,

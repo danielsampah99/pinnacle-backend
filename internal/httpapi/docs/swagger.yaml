@@ -353,6 +353,68 @@ components:
         updatedBy:
           type: string
       type: object
+    DistrictIDResponse:
+      properties:
+        id:
+          format: uuid
+          type: string
+      type: object
+    DistrictListItem:
+      properties:
+        id:
+          format: uuid
+          type: string
+        name:
+          example: Accra Metropolitan
+          type: string
+      type: object
+    DistrictListResponse:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/DistrictListItem'
+          type: array
+          uniqueItems: false
+        hasMore:
+          type: boolean
+        nextCursor:
+          format: uuid
+          type: string
+      type: object
+    DistrictRequest:
+      properties:
+        name:
+          example: Accra Metropolitan
+          maxLength: 255
+          minLength: 2
+          type: string
+      required:
+      - name
+      type: object
+    DistrictResponse:
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          example: Ada Lovelace
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          example: Accra Metropolitan
+          type: string
+        regionId:
+          format: uuid
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        updatedBy:
+          example: Ada Lovelace
+          type: string
+      type: object
     LoginRequest:
       properties:
         email:
@@ -440,6 +502,73 @@ components:
           type: string
         name:
           example: Accountant
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        updatedBy:
+          example: Ada Lovelace
+          type: string
+      type: object
+    RegionIDResponse:
+      properties:
+        id:
+          format: uuid
+          type: string
+      type: object
+    RegionListItem:
+      properties:
+        districtCount:
+          example: 29
+          type: integer
+        id:
+          format: uuid
+          type: string
+        name:
+          example: Greater Accra
+          type: string
+      type: object
+    RegionListResponse:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/RegionListItem'
+          type: array
+          uniqueItems: false
+        hasMore:
+          type: boolean
+        nextCursor:
+          format: uuid
+          type: string
+      type: object
+    RegionRequest:
+      properties:
+        name:
+          example: Greater Accra
+          maxLength: 255
+          minLength: 2
+          type: string
+      required:
+      - name
+      type: object
+    RegionResponse:
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          example: Ada Lovelace
+          type: string
+        districts:
+          items:
+            $ref: '#/components/schemas/DistrictListItem'
+          type: array
+          uniqueItems: false
+        id:
+          format: uuid
+          type: string
+        name:
+          example: Greater Accra
           type: string
         updatedAt:
           format: date-time
@@ -2306,6 +2435,687 @@ paths:
       summary: Update an occupation
       tags:
       - Occupations
+  /api/v1/regions:
+    get:
+      description: Returns active regions with the number of active districts in each.
+        Set `all=true` for a complete collection; otherwise results are UUIDv7-cursor
+        paginated, with up to 100 regions per response.
+      operationId: listRegions
+      parameters:
+      - description: Return the complete active region collection.
+        in: query
+        name: all
+        schema:
+          type: boolean
+      - description: Last region ID from the previous page.
+        in: query
+        name: cursor
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegionListResponse'
+          description: Active regions and their active district counts.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The query parameters are invalid.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The regions could not be retrieved because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: List regions
+      tags:
+      - Regions
+    post:
+      description: Creates an active region. Audit fields are assigned from the authenticated
+        session and cannot be supplied in the request body.
+      operationId: createRegion
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegionRequest'
+              description: Region details
+              summary: request
+        description: Region details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegionIDResponse'
+          description: The region was created; its resource URI is returned in Location.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, or an invalid region name.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: An active region already uses this name.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The region could not be created because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Create a region
+      tags:
+      - Regions
+  /api/v1/regions/{regionId}:
+    delete:
+      description: Soft-deletes the region. District rows are retained; they are excluded
+        from active region and district reads while their parent region is deleted.
+      operationId: deleteRegion
+      parameters:
+      - description: Region UUID
+        in: path
+        name: regionId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "204":
+          description: The region was soft-deleted.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid, non-zero UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active region exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The region could not be deleted because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Delete a region
+      tags:
+      - Regions
+    get:
+      description: Returns an active region, creator/updater names when available,
+        and every active district. Embedded districts contain only their ID and name;
+        district audit fields are omitted.
+      operationId: getRegionByID
+      parameters:
+      - description: Region UUID
+        in: path
+        name: regionId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegionResponse'
+          description: The region and its active districts.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid, non-zero UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active region exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The region or its districts could not be retrieved because
+            of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Get a region
+      tags:
+      - Regions
+    put:
+      description: Replaces the name of an active region. The authenticated session
+        supplies the updater audit value.
+      operationId: updateRegion
+      parameters:
+      - description: Region UUID
+        in: path
+        name: regionId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegionRequest'
+              description: Replacement region details
+              summary: request
+        description: Replacement region details
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegionIDResponse'
+          description: The region was updated.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, invalid path UUID, or invalid
+            region name.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active region exists with this ID.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: An active region already uses this name.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The region could not be updated because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Update a region
+      tags:
+      - Regions
+  /api/v1/regions/{regionId}/districts:
+    get:
+      description: Returns active districts under the active region. Set `all=true`
+        for the complete collection; otherwise results are UUIDv7-cursor paginated,
+        with up to 100 districts per response. List items do not contain audit fields.
+      operationId: listDistricts
+      parameters:
+      - description: Parent region UUID
+        in: path
+        name: regionId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      - description: Return the complete active district collection.
+        in: query
+        name: all
+        schema:
+          type: boolean
+      - description: Last district ID from the previous page.
+        in: query
+        name: cursor
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DistrictListResponse'
+          description: The active districts for the region.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path or query parameters are invalid.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active region exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The districts could not be retrieved because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: List a region's districts
+      tags:
+      - Districts
+    post:
+      description: Creates an active district under the specified active region. Audit
+        fields are assigned from the authenticated session.
+      operationId: createDistrict
+      parameters:
+      - description: Parent region UUID
+        in: path
+        name: regionId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DistrictRequest'
+              description: District details
+              summary: request
+        description: District details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DistrictIDResponse'
+          description: The district was created; its resource URI is returned in Location.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, invalid path UUID, or invalid
+            district name.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active region exists with this ID.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: An active district in this region already uses this name.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The district could not be created because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Create a district
+      tags:
+      - Districts
+  /api/v1/regions/{regionId}/districts/{districtId}:
+    delete:
+      description: Soft-deletes the district under the specified active region.
+      operationId: deleteDistrict
+      parameters:
+      - description: Parent region UUID
+        in: path
+        name: regionId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      - description: District UUID
+        in: path
+        name: districtId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "204":
+          description: The district was soft-deleted.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: A path parameter is not a valid, non-zero UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active district exists under this active region with these
+            IDs.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The district could not be deleted because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Delete a district
+      tags:
+      - Districts
+    get:
+      description: Returns one active district under the specified active region,
+        including creator and updater names when available.
+      operationId: getDistrictByID
+      parameters:
+      - description: Parent region UUID
+        in: path
+        name: regionId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      - description: District UUID
+        in: path
+        name: districtId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DistrictResponse'
+          description: The requested district.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: A path parameter is not a valid, non-zero UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active district exists under this active region with this
+            ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The district could not be retrieved because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Get a district
+      tags:
+      - Districts
+    put:
+      description: Replaces the name of an active district under the specified active
+        region. The authenticated session supplies the updater audit value.
+      operationId: updateDistrict
+      parameters:
+      - description: Parent region UUID
+        in: path
+        name: regionId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      - description: District UUID
+        in: path
+        name: districtId
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DistrictRequest'
+              description: Replacement district details
+              summary: request
+        description: Replacement district details
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DistrictIDResponse'
+          description: The district was updated.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, invalid path UUIDs, or invalid
+            district name.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active district exists under this active region with these
+            IDs.
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: An active district in this region already uses this name.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The district could not be updated because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Update a district
+      tags:
+      - Districts
   /api/v1/users:
     post:
       description: Creates a user and returns its public account representation. Email
