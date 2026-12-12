@@ -519,6 +519,116 @@ const docTemplate = `{
                 ],
                 "type": "object"
             },
+            "OccupationIDResponse": {
+                "properties": {
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "OccupationListItem": {
+                "properties": {
+                    "category": {
+                        "example": "Finance",
+                        "type": "string"
+                    },
+                    "description": {
+                        "example": "Prepares and reviews financial records.",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "name": {
+                        "example": "Accountant",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "OccupationListResponse": {
+                "properties": {
+                    "data": {
+                        "items": {
+                            "$ref": "#/components/schemas/OccupationListItem"
+                        },
+                        "type": "array",
+                        "uniqueItems": false
+                    },
+                    "hasMore": {
+                        "type": "boolean"
+                    },
+                    "nextCursor": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "OccupationRequest": {
+                "properties": {
+                    "category": {
+                        "example": "Finance",
+                        "maxLength": 255,
+                        "type": "string"
+                    },
+                    "description": {
+                        "example": "Prepares and reviews financial records.",
+                        "maxLength": 1000,
+                        "type": "string"
+                    },
+                    "name": {
+                        "example": "Accountant",
+                        "maxLength": 255,
+                        "minLength": 2,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name"
+                ],
+                "type": "object"
+            },
+            "OccupationResponse": {
+                "properties": {
+                    "category": {
+                        "example": "Finance",
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "createdBy": {
+                        "example": "Ada Lovelace",
+                        "type": "string"
+                    },
+                    "description": {
+                        "example": "Prepares and reviews financial records.",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "name": {
+                        "example": "Accountant",
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "updatedBy": {
+                        "example": "Ada Lovelace",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "httpapi.CreateUserResponse": {
                 "properties": {
                     "branchId": {
@@ -2912,6 +3022,479 @@ const docTemplate = `{
                 "summary": "Update a department",
                 "tags": [
                     "Departments"
+                ]
+            }
+        },
+        "/api/v1/occupations": {
+            "get": {
+                "description": "Returns active occupations ordered by id cursor. The default response contains up to 100 records.",
+                "operationId": "listOccupations",
+                "parameters": [
+                    {
+                        "description": "Return the complete active occupation collection.",
+                        "in": "query",
+                        "name": "all",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "description": "Last occupation ID from the previous page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OccupationListResponse"
+                                }
+                            }
+                        },
+                        "description": "The active occupation collection and optional continuation cursor."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The query parameters are invalid."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The session is missing, invalid, expired, or revoked."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The account must change its password before accessing this route."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The occupations could not be retrieved because of an internal error."
+                    }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "summary": "List occupations",
+                "tags": [
+                    "Occupations"
+                ]
+            },
+            "post": {
+                "description": "Creates an active occupation catalogue entry.",
+                "operationId": "createOccupation",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OccupationRequest",
+                                "summary": "request",
+                                "description": "Occupation details"
+                            }
+                        }
+                    },
+                    "description": "Occupation details",
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OccupationIDResponse"
+                                }
+                            }
+                        },
+                        "description": "The occupation was created and its resource URI is returned in Location."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "Malformed JSON, unknown fields, or invalid occupation fields."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The session is missing, invalid, expired, or revoked."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The account must change its password before accessing this route."
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The JSON request body exceeds the 1 MiB limit."
+                    },
+                    "415": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The request Content-Type must be application/json."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The occupation could not be created because of an internal error."
+                    }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "summary": "Create an occupation",
+                "tags": [
+                    "Occupations"
+                ]
+            }
+        },
+        "/api/v1/occupations/{id}": {
+            "delete": {
+                "description": "Deletes the active occupation.",
+                "operationId": "deleteOccupation",
+                "parameters": [
+                    {
+                        "description": "Occupation ID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "The occupation was deleted."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The path parameter is not a valid UUID."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The session is missing, invalid, expired, or revoked."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The account must change its password before accessing this route."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "No active occupation exists with this ID."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The occupation could not be deleted because of an internal error."
+                    }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "summary": "Delete an occupation",
+                "tags": [
+                    "Occupations"
+                ]
+            },
+            "get": {
+                "description": "Returns one active occupation, including creator and updater names when available.",
+                "operationId": "getOccupationByID",
+                "parameters": [
+                    {
+                        "description": "Occupation ID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OccupationResponse"
+                                }
+                            }
+                        },
+                        "description": "The requested occupation."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The path parameter is not a valid UUID."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The session is missing, invalid, expired, or revoked."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The account must change its password before accessing this route."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "No active occupation exists with this ID."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The occupation could not be retrieved because of an internal error."
+                    }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "summary": "Get an occupation",
+                "tags": [
+                    "Occupations"
+                ]
+            },
+            "put": {
+                "description": "Replaces the active occupation's name, category, and description.",
+                "operationId": "updateOccupation",
+                "parameters": [
+                    {
+                        "description": "Occupation ID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OccupationRequest",
+                                "summary": "request",
+                                "description": "Replacement occupation details"
+                            }
+                        }
+                    },
+                    "description": "Replacement occupation details",
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OccupationIDResponse"
+                                }
+                            }
+                        },
+                        "description": "The occupation was updated."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "Malformed JSON, unknown fields, invalid path ID, or invalid occupation fields."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The session is missing, invalid, expired, or revoked."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The account must change its password before accessing this route."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "No active occupation exists with this ID."
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The JSON request body exceeds the 1 MiB limit."
+                    },
+                    "415": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The request Content-Type must be application/json."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The occupation could not be updated because of an internal error."
+                    }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "summary": "Update an occupation",
+                "tags": [
+                    "Occupations"
                 ]
             }
         },

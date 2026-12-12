@@ -44,7 +44,7 @@ SELECT $1, $2, $3
 FROM banks
 WHERE id = $1
   AND deleted_at IS NULL
-RETURNING id
+RETURNING id as bank_branch_id, bank_id
 `
 
 type CreateBankBranchParams struct {
@@ -53,11 +53,16 @@ type CreateBankBranchParams struct {
 	CreatedBy uuid.NullUUID
 }
 
-func (q *Queries) CreateBankBranch(ctx context.Context, arg CreateBankBranchParams) (uuid.UUID, error) {
+type CreateBankBranchRow struct {
+	BankBranchID uuid.UUID
+	BankID       uuid.UUID
+}
+
+func (q *Queries) CreateBankBranch(ctx context.Context, arg CreateBankBranchParams) (CreateBankBranchRow, error) {
 	row := q.db.QueryRowContext(ctx, createBankBranch, arg.BankID, arg.Name, arg.CreatedBy)
-	var id uuid.UUID
-	err := row.Scan(&id)
-	return id, err
+	var i CreateBankBranchRow
+	err := row.Scan(&i.BankBranchID, &i.BankID)
+	return i, err
 }
 
 const deleteBank = `-- name: DeleteBank :one

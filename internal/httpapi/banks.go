@@ -23,7 +23,7 @@ type BankSetupRepository interface {
 	DeleteBank(context.Context, db.DeleteBankParams) (uuid.UUID, error)
 	ListActiveBankBranches(context.Context, uuid.UUID) ([]db.ListActiveBankBranchesRow, error)
 	ListInfiniteActiveBankBranches(context.Context, db.ListInfiniteActiveBankBranchesParams) ([]db.ListInfiniteActiveBankBranchesRow, error)
-	CreateBankBranch(context.Context, db.CreateBankBranchParams) (uuid.UUID, error)
+	CreateBankBranch(context.Context, db.CreateBankBranchParams) (db.CreateBankBranchRow, error)
 	GetBankBranchByID(context.Context, db.GetBankBranchByIDParams) (db.GetBankBranchByIDRow, error)
 	UpdateBankBranch(context.Context, db.UpdateBankBranchParams) (uuid.UUID, error)
 	DeleteBankBranch(context.Context, db.DeleteBankBranchParams) (uuid.UUID, error)
@@ -449,7 +449,7 @@ func (h bankSetupHandler) createBankBranch(c *gin.Context) {
 		CreatedBy: uuid.NullUUID{UUID: user.ID, Valid: true},
 	}
 
-	id, err := h.repository.CreateBankBranch(ctx, bankBranch)
+	result, err := h.repository.CreateBankBranch(ctx, bankBranch)
 	if err != nil {
 		handleApiError(c, h.logger, err, "bank", "")
 		return
@@ -458,9 +458,9 @@ func (h bankSetupHandler) createBankBranch(c *gin.Context) {
 	h.invalidateBanksList(ctx)
 	h.invalidateBankBranchesList(ctx, bankID)
 
-	c.Header("Location", fmt.Sprintf("/api/v1/banks/%s/branches/%s", bankID, id))
+	c.Header("Location", fmt.Sprintf("/api/v1/banks/%s/branches/%s", bankID, result.BankBranchID))
 
-	c.JSON(http.StatusCreated, gin.H{"id": id.String()})
+	c.JSON(http.StatusCreated, gin.H{"id": result.BankBranchID.String()})
 }
 
 // listBankBranches documents full-list and cursor-paginated branch queries for one bank.

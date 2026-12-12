@@ -74,6 +74,19 @@ type Department struct {
 	DeletedBy   uuid.NullUUID
 }
 
+type Occupation struct {
+	ID          uuid.UUID
+	Name        string
+	Category    sql.NullString
+	Description *string
+	CreatedAt   time.Time
+	CreatedBy   uuid.NullUUID
+	UpdatedAt   sql.NullTime
+	UpdatedBy   uuid.NullUUID
+	DeletedAt   sql.NullTime
+	DeletedBy   uuid.NullUUID
+}
+
 type User struct {
 	ID                 uuid.UUID
 	Email              string
