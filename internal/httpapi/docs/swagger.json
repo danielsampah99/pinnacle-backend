@@ -823,6 +823,122 @@
                 ],
                 "type": "object"
             },
+            "CustomerIDResponse": {
+                "properties": {
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "CustomerListResponse": {
+                "properties": {
+                    "data": {
+                        "items": {
+                            "$ref": "#/components/schemas/CustomerResponse"
+                        },
+                        "type": "array",
+                        "uniqueItems": false
+                    },
+                    "hasMore": {
+                        "type": "boolean"
+                    },
+                    "nextCursor": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "CustomerRequest": {
+                "properties": {
+                    "address": {
+                        "example": "12 High Street",
+                        "maxLength": 200,
+                        "type": "string"
+                    },
+                    "age": {
+                        "example": 36,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "birthDate": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "customerNumber": {
+                        "example": "CUS-1001",
+                        "maxLength": 40,
+                        "type": "string"
+                    },
+                    "firstName": {
+                        "example": "Ada",
+                        "maxLength": 100,
+                        "minLength": 2,
+                        "type": "string"
+                    },
+                    "lastName": {
+                        "example": "Lovelace",
+                        "maxLength": 100,
+                        "type": "string"
+                    },
+                    "phoneNumber": {
+                        "example": "0241234567",
+                        "maxLength": 12,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "firstName"
+                ],
+                "type": "object"
+            },
+            "CustomerResponse": {
+                "properties": {
+                    "address": {
+                        "example": "12 High Street",
+                        "type": "string"
+                    },
+                    "age": {
+                        "example": 36,
+                        "type": "integer"
+                    },
+                    "birthDate": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "createdBy": {
+                        "example": "Ada Lovelace",
+                        "type": "string"
+                    },
+                    "customerNumber": {
+                        "example": "CUS-1001",
+                        "type": "string"
+                    },
+                    "firstName": {
+                        "example": "Ada",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "lastName": {
+                        "example": "Lovelace",
+                        "type": "string"
+                    },
+                    "phoneNumber": {
+                        "example": "0241234567",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "DepartmentListItem": {
                 "properties": {
                     "code": {
@@ -4786,6 +4902,479 @@
                 "summary": "Update a branch",
                 "tags": [
                     "Branches"
+                ]
+            }
+        },
+        "/api/v1/customers": {
+            "get": {
+                "description": "Returns active customers ordered by id cursor, including creator details.\nSet `all=true` to return the complete active collection.",
+                "operationId": "listCustomers",
+                "parameters": [
+                    {
+                        "description": "Return the complete active customer collection.",
+                        "in": "query",
+                        "name": "all",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "description": "Last customer ID from the previous page.",
+                        "in": "query",
+                        "name": "cursor",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CustomerListResponse"
+                                }
+                            }
+                        },
+                        "description": "Active customers and an optional continuation cursor."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The query parameters are invalid."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The session is missing, invalid, expired, or revoked."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The account must change its password before accessing this route."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The customers could not be retrieved because of an internal error."
+                    }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "summary": "List customers",
+                "tags": [
+                    "Customers"
+                ]
+            },
+            "post": {
+                "description": "Creates a customer and records the authenticated user as its creator.",
+                "operationId": "createCustomer",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CustomerRequest",
+                                "summary": "request",
+                                "description": "Customer details"
+                            }
+                        }
+                    },
+                    "description": "Customer details",
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CustomerIDResponse"
+                                }
+                            }
+                        },
+                        "description": "The customer was created and its resource URI is returned in Location."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "Malformed JSON, unknown fields, or invalid customer fields."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The session is missing, invalid, expired, or revoked."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The account must change its password before accessing this route."
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The JSON request body exceeds the 1 MiB limit."
+                    },
+                    "415": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The request Content-Type must be application/json."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The customer could not be created because of an internal error."
+                    }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "summary": "Create a customer",
+                "tags": [
+                    "Customers"
+                ]
+            }
+        },
+        "/api/v1/customers/{id}": {
+            "delete": {
+                "description": "Soft deletes an active customer and records the authenticated user as its deleter.",
+                "operationId": "deleteCustomer",
+                "parameters": [
+                    {
+                        "description": "Customer UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "The customer was deleted."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The path parameter is not a valid, non-zero UUID."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The session is missing, invalid, expired, or revoked."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The account must change its password before accessing this route."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "No active customer exists with this ID."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The customer could not be deleted because of an internal error."
+                    }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "summary": "Delete a customer",
+                "tags": [
+                    "Customers"
+                ]
+            },
+            "get": {
+                "description": "Returns one active customer with creator details.",
+                "operationId": "getCustomerByID",
+                "parameters": [
+                    {
+                        "description": "Customer UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CustomerResponse"
+                                }
+                            }
+                        },
+                        "description": "The requested customer."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The path parameter is not a valid, non-zero UUID."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The session is missing, invalid, expired, or revoked."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The account must change its password before accessing this route."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "No active customer exists with this ID."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The customer could not be retrieved because of an internal error."
+                    }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "summary": "Get a customer",
+                "tags": [
+                    "Customers"
+                ]
+            },
+            "put": {
+                "description": "Replaces an active customer's profile fields and records the authenticated user as its updater.",
+                "operationId": "updateCustomer",
+                "parameters": [
+                    {
+                        "description": "Customer UUID",
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CustomerRequest",
+                                "summary": "request",
+                                "description": "Replacement customer details"
+                            }
+                        }
+                    },
+                    "description": "Replacement customer details",
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CustomerIDResponse"
+                                }
+                            }
+                        },
+                        "description": "The customer was updated."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "Malformed JSON, unknown fields, invalid path UUID, or invalid customer fields."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The session is missing, invalid, expired, or revoked."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The account must change its password before accessing this route."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "No active customer exists with this ID."
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The JSON request body exceeds the 1 MiB limit."
+                    },
+                    "415": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The request Content-Type must be application/json."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpapi.errorResponse"
+                                }
+                            }
+                        },
+                        "description": "The customer could not be updated because of an internal error."
+                    }
+                },
+                "security": [
+                    {
+                        "SessionCookie": []
+                    }
+                ],
+                "summary": "Update a customer",
+                "tags": [
+                    "Customers"
                 ]
             }
         },

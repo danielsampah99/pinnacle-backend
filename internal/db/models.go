@@ -115,6 +115,23 @@ type Branch struct {
 	DeletedBy    uuid.NullUUID
 }
 
+type Customer struct {
+	ID             uuid.UUID
+	FirstName      string
+	LastName       sql.NullString
+	CustomerNumber sql.NullString
+	Address        sql.NullString
+	PhoneNumber    sql.NullString
+	BirthDate      sql.NullTime
+	Age            sql.NullInt32
+	CreatedAt      time.Time
+	CreatedBy      uuid.NullUUID
+	UpdatedAt      sql.NullTime
+	UpdatedBy      uuid.NullUUID
+	DeletedAt      sql.NullTime
+	DeletedBy      uuid.NullUUID
+}
+
 type Department struct {
 	ID          uuid.UUID
 	Code        string
