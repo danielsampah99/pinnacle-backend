@@ -70,6 +70,11 @@ func Run(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 	httpapi.RegisterSystemSetupRoutes(router, logger, queries, userCache, sessionMiddleware)
 	httpapi.RegisterBankRoutes(router, logger, queries, userCache, sessionMiddleware)
 	httpapi.RegisterOccupationRoutes(router, logger, queries, userCache, sessionMiddleware)
+	httpapi.RegisterBankAccountTypeRoutes(router, logger, queries, userCache, sessionMiddleware)
+	httpapi.RegisterMaritalStatusRoutes(router, logger, queries, userCache, sessionMiddleware)
+	httpapi.RegisterIDCardTypeRoutes(router, logger, queries, userCache, sessionMiddleware)
+	httpapi.RegisterMobileNetworkRoutes(router, logger, queries, userCache, sessionMiddleware)
+	httpapi.RegisterAgencyTypeRoutes(router, logger, queries, userCache, sessionMiddleware)
 	httpapi.RegisterRegionRoutes(router, logger, queries, userCache, sessionMiddleware)
 
 	server := &http.Server{

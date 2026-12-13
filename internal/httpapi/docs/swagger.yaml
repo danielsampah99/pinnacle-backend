@@ -1,5 +1,70 @@
 components:
   schemas:
+    AgencyTypeIDResponse:
+      properties:
+        id:
+          format: uuid
+          type: string
+      type: object
+    AgencyTypeListItem:
+      properties:
+        code:
+          example: CORP
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          example: Corporate Agent
+          type: string
+      type: object
+    AgencyTypeListResponse:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/AgencyTypeListItem'
+          type: array
+          uniqueItems: false
+      type: object
+    AgencyTypeRequest:
+      properties:
+        code:
+          example: CORP
+          maxLength: 5
+          type: string
+        name:
+          example: Corporate Agent
+          maxLength: 255
+          minLength: 2
+          type: string
+      required:
+      - code
+      - name
+      type: object
+    AgencyTypeResponse:
+      properties:
+        code:
+          example: CORP
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          example: Ada Lovelace
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          example: Corporate Agent
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        updatedBy:
+          example: Ada Lovelace
+          type: string
+      type: object
     AuthResponse:
       properties:
         expiresAt:
@@ -32,6 +97,70 @@ components:
             initial or temporary password.
           example: true
           type: boolean
+      type: object
+    BankAccountTypeIDResponse:
+      properties:
+        id:
+          format: uuid
+          type: string
+      type: object
+    BankAccountTypeListItem:
+      properties:
+        description:
+          example: An account used for savings.
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          example: Savings
+          type: string
+      type: object
+    BankAccountTypeListResponse:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/BankAccountTypeListItem'
+          type: array
+          uniqueItems: false
+      type: object
+    BankAccountTypeRequest:
+      properties:
+        description:
+          example: An account used for savings.
+          maxLength: 1000
+          type: string
+        name:
+          example: Savings
+          maxLength: 255
+          minLength: 2
+          type: string
+      required:
+      - name
+      type: object
+    BankAccountTypeResponse:
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          example: Ada Lovelace
+          type: string
+        description:
+          example: An account used for savings.
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          example: Savings
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        updatedBy:
+          example: Ada Lovelace
+          type: string
       type: object
     BankBranchListItem:
       properties:
@@ -415,6 +544,70 @@ components:
           example: Ada Lovelace
           type: string
       type: object
+    IDCardTypeIDResponse:
+      properties:
+        id:
+          format: uuid
+          type: string
+      type: object
+    IDCardTypeListItem:
+      properties:
+        description:
+          example: A government-issued travel document.
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          example: Passport
+          type: string
+      type: object
+    IDCardTypeListResponse:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/IDCardTypeListItem'
+          type: array
+          uniqueItems: false
+      type: object
+    IDCardTypeRequest:
+      properties:
+        description:
+          example: A government-issued travel document.
+          maxLength: 1000
+          type: string
+        name:
+          example: Passport
+          maxLength: 255
+          minLength: 2
+          type: string
+      required:
+      - name
+      type: object
+    IDCardTypeResponse:
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          example: Ada Lovelace
+          type: string
+        description:
+          example: A government-issued travel document.
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          example: Passport
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        updatedBy:
+          example: Ada Lovelace
+          type: string
+      type: object
     LoginRequest:
       properties:
         email:
@@ -430,6 +623,139 @@ components:
       required:
       - email
       - password
+      type: object
+    MaritalStatusIDResponse:
+      properties:
+        id:
+          format: uuid
+          type: string
+      type: object
+    MaritalStatusListItem:
+      properties:
+        description:
+          example: A person who is married.
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          example: Married
+          type: string
+      type: object
+    MaritalStatusListResponse:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/MaritalStatusListItem'
+          type: array
+          uniqueItems: false
+      type: object
+    MaritalStatusRequest:
+      properties:
+        description:
+          example: A person who is married.
+          maxLength: 1000
+          type: string
+        name:
+          example: Married
+          maxLength: 255
+          minLength: 2
+          type: string
+      required:
+      - name
+      type: object
+    MaritalStatusResponse:
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          example: Ada Lovelace
+          type: string
+        description:
+          example: A person who is married.
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          example: Married
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        updatedBy:
+          example: Ada Lovelace
+          type: string
+      type: object
+    MobileNetworkIDResponse:
+      properties:
+        id:
+          format: uuid
+          type: string
+      type: object
+    MobileNetworkListItem:
+      properties:
+        description:
+          example: Mobile network operator.
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          example: AirtelTigo
+          type: string
+      type: object
+    MobileNetworkListResponse:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/MobileNetworkListItem'
+          type: array
+          uniqueItems: false
+        hasMore:
+          type: boolean
+        nextCursor:
+          format: uuid
+          type: string
+      type: object
+    MobileNetworkRequest:
+      properties:
+        description:
+          example: Mobile network operator.
+          maxLength: 1000
+          type: string
+        name:
+          example: AirtelTigo
+          maxLength: 255
+          minLength: 2
+          type: string
+      required:
+      - name
+      type: object
+    MobileNetworkResponse:
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          example: Ada Lovelace
+          type: string
+        description:
+          example: Mobile network operator.
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          example: AirtelTigo
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        updatedBy:
+          example: Ada Lovelace
+          type: string
       type: object
     OccupationIDResponse:
       properties:
@@ -661,6 +987,313 @@ info:
   version: "1.0"
 openapi: 3.1.0
 paths:
+  /api/v1/agency-types:
+    get:
+      description: Returns active agency types ordered by UUIDv7 cursor. The default
+        response contains up to 100 records; set `all=true` to return the complete
+        active collection.
+      operationId: listAgencyTypes
+      parameters:
+      - description: Return the complete active agency type collection.
+        in: query
+        name: all
+        schema:
+          type: boolean
+      - description: Last agency type ID from the previous page.
+        in: query
+        name: cursor
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyTypeListResponse'
+          description: The active agency types and optional continuation cursor.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The query parameters are invalid.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The agency types could not be retrieved because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: List agency types
+      tags:
+      - Agency Types
+    post:
+      description: Creates an active agency type. Its code is required and limited
+        to five characters.
+      operationId: createAgencyType
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgencyTypeRequest'
+              description: Agency type details
+              summary: request
+        description: Agency type details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyTypeIDResponse'
+          description: The agency type was created and its resource URI is returned
+            in Location.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, or invalid agency type fields.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The agency type could not be created because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Create an agency type
+      tags:
+      - Agency Types
+  /api/v1/agency-types/{id}:
+    delete:
+      description: Deletes the active agency type.
+      operationId: deleteAgencyType
+      parameters:
+      - description: Agency type id
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "204":
+          description: The agency type was deleted.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active agency type exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The agency type could not be deleted because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Delete an agency type
+      tags:
+      - Agency Types
+    get:
+      description: Returns one active agency type, including creator and updater display
+        names when available.
+      operationId: getAgencyTypeByID
+      parameters:
+      - description: Agency type UUID
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyTypeResponse'
+          description: The requested agency type.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active agency type exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The agency type could not be retrieved because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Get an agency type
+      tags:
+      - Agency Types
+    put:
+      description: Replaces the active agency type's name and code. Its code remains
+        limited to five characters; the authenticated session supplies the updater
+        audit value.
+      operationId: updateAgencyType
+      parameters:
+      - description: Agency type UUID
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgencyTypeRequest'
+              description: Replacement agency type details
+              summary: request
+        description: Replacement agency type details
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyTypeIDResponse'
+          description: The agency type was updated.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, invalid path UUID, or invalid
+            agency type fields.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active agency type exists with this ID.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The agency type could not be updated because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Update an agency type
+      tags:
+      - Agency Types
   /api/v1/auth/login:
     post:
       description: Validates the supplied email and password against an account that
@@ -849,6 +1482,296 @@ paths:
       summary: Get the current session
       tags:
       - Authentication
+  /api/v1/bank-account-types:
+    get:
+      description: Returns active bank account types.
+      operationId: listBankAccountTypes
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankAccountTypeListResponse'
+          description: The active bank account types and optional continuation cursor.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The query parameters are invalid.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The bank account types could not be retrieved because of an
+            internal error.
+      security:
+      - SessionCookie: []
+      summary: List bank account types
+      tags:
+      - Bank Account Types
+    post:
+      description: Creates an active bank account type.
+      operationId: createBankAccountType
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BankAccountTypeRequest'
+              description: Bank account type details
+              summary: request
+        description: Bank account type details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankAccountTypeIDResponse'
+          description: The bank account type was created.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, or invalid bank account type
+            fields.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The bank account type could not be created because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Create a bank account type
+      tags:
+      - Bank Account Types
+  /api/v1/bank-account-types/{id}:
+    delete:
+      description: Soft-deletes the active bank account type; the record remains in
+        the database and is excluded from active reads.
+      operationId: deleteBankAccountType
+      parameters:
+      - description: Bank account type UUID
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "204":
+          description: The bank account type was deleted.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active bank account type exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The bank account type could not be deleted because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Delete a bank account type
+      tags:
+      - Bank Account Types
+    get:
+      description: Returns one active bank account type, including creator and updater
+        display names when available.
+      operationId: getBankAccountTypeByID
+      parameters:
+      - description: Bank account type id
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankAccountTypeResponse'
+          description: The requested bank account type.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active bank account type exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The bank account type could not be retrieved because of an
+            internal error.
+      security:
+      - SessionCookie: []
+      summary: Get a bank account type
+      tags:
+      - Bank Account Types
+    put:
+      description: Replaces the active bank account type's name and description.
+      parameters:
+      - description: Bank account type UUID
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BankAccountTypeRequest'
+              description: Replacement bank account type details
+              summary: request
+        description: Replacement bank account type details
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankAccountTypeIDResponse'
+          description: The bank account type was updated.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, invalid path UUID, or invalid
+            bank account type fields.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active bank account type exists with this ID.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The bank account type could not be updated because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Update a bank account type
+      tags:
+      - Bank Account Types
   /api/v1/banks:
     get:
       description: Returns active banks with the count of their active branches.
@@ -2131,6 +3054,907 @@ paths:
       summary: Update a department
       tags:
       - Departments
+  /api/v1/id-card-types:
+    get:
+      description: Returns active ID-card types ordered by UUIDv7 cursor. The default
+        response contains up to 100 records; set `all=true` to return the complete
+        active collection.
+      operationId: listIDCardTypes
+      parameters:
+      - description: Return the complete active ID-card type collection.
+        in: query
+        name: all
+        schema:
+          type: boolean
+      - description: Last ID-card type ID from the previous page.
+        in: query
+        name: cursor
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IDCardTypeListResponse'
+          description: The active ID-card types and optional continuation cursor.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The query parameters are invalid.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The ID-card types could not be retrieved because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: List ID-card types
+      tags:
+      - ID Card Types
+    post:
+      description: Creates an active ID-card type.
+      operationId: createIDCardType
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IDCardTypeRequest'
+              description: ID-card type details
+              summary: request
+        description: ID-card type details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IDCardTypeIDResponse'
+          description: The ID-card type was created and its resource URI is returned
+            in Location.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, or invalid ID-card type fields.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The ID-card type could not be created because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Create an ID-card type
+      tags:
+      - ID Card Types
+  /api/v1/id-card-types/{id}:
+    delete:
+      description: Soft-deletes the active ID-card type.
+      operationId: deleteIDCardType
+      parameters:
+      - description: ID-card type UUID
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "204":
+          description: The ID-card type was deleted.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active ID-card type exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The ID-card type could not be deleted because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Delete an ID-card type
+      tags:
+      - ID Card Types
+    get:
+      description: Returns one active ID-card type, including creator and updater
+        display names when available.
+      operationId: getIDCardTypeByID
+      parameters:
+      - description: ID-card type id
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IDCardTypeResponse'
+          description: The requested ID-card type.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active ID-card type exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The ID-card type could not be retrieved because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Get an ID-card type
+      tags:
+      - ID Card Types
+    put:
+      description: Replaces the active ID-card type's name and description.
+      operationId: updateIDCardType
+      parameters:
+      - description: ID-card type UUID
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IDCardTypeRequest'
+              description: Replacement ID-card type details
+              summary: request
+        description: Replacement ID-card type details
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IDCardTypeIDResponse'
+          description: The ID-card type was updated.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, invalid path UUID, or invalid
+            ID-card type fields.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active ID-card type exists with this ID.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The ID-card type could not be updated because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Update an ID-card type
+      tags:
+      - ID Card Types
+  /api/v1/marital-statuses:
+    get:
+      description: Returns active marital statuses.
+      operationId: listMaritalStatuses
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaritalStatusListResponse'
+          description: The active marital statuses and optional continuation cursor.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The query parameters are invalid.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The marital statuses could not be retrieved because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: List marital statuses
+      tags:
+      - Marital Statuses
+    post:
+      description: Creates an active marital status.
+      operationId: createMaritalStatus
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaritalStatusRequest'
+              description: Marital status details
+              summary: request
+        description: Marital status details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaritalStatusIDResponse'
+          description: The marital status was created and its resource URI is returned
+            in Location.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, or invalid marital status fields.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The marital status could not be created because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Create a marital status
+      tags:
+      - Marital Statuses
+  /api/v1/marital-statuses/{id}:
+    delete:
+      description: Soft-deletes the active marital status; the record remains in the
+        database and is excluded from active reads.
+      operationId: deleteMaritalStatus
+      parameters:
+      - description: Marital status UUID
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "204":
+          description: The marital status was deleted.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active marital status exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The marital status could not be deleted because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Delete a marital status
+      tags:
+      - Marital Statuses
+    get:
+      description: Returns one active marital status, including creator and updater
+        display names when available.
+      operationId: getMaritalStatusByID
+      parameters:
+      - description: Marital status UUID
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaritalStatusResponse'
+          description: The requested marital status.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active marital status exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The marital status could not be retrieved because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Get a marital status
+      tags:
+      - Marital Statuses
+    put:
+      description: Replaces the active marital status's name and description. The
+        authenticated session supplies the updater audit value.
+      operationId: updateMaritalStatus
+      parameters:
+      - description: Marital status UUID
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaritalStatusRequest'
+              description: Replacement marital status details
+              summary: request
+        description: Replacement marital status details
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaritalStatusIDResponse'
+          description: The marital status was updated.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, invalid path UUID, or invalid
+            marital status fields.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active marital status exists with this ID.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The marital status could not be updated because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Update a marital status
+      tags:
+      - Marital Statuses
+  /api/v1/mobile-networks:
+    get:
+      description: Returns active mobile networks ordered by UUIDv7 cursor. The default
+        response contains up to 100 records; set `all=true` to return the complete
+        active collection.
+      operationId: listMobileNetworks
+      parameters:
+      - description: Return the complete active mobile network collection.
+        in: query
+        name: all
+        schema:
+          type: boolean
+      - description: Last mobile network ID from the previous page.
+        in: query
+        name: cursor
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MobileNetworkListResponse'
+          description: The active mobile networks and optional continuation cursor.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The query parameters are invalid.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The mobile networks could not be retrieved because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: List mobile networks
+      tags:
+      - Mobile Networks
+    post:
+      description: Creates an active mobile network.
+      operationId: createMobileNetwork
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MobileNetworkRequest'
+              description: Mobile network details
+              summary: request
+        description: Mobile network details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MobileNetworkIDResponse'
+          description: The mobile network was created and its resource URI is returned
+            in Location.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, or invalid mobile network fields.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The mobile network could not be created because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Create a mobile network
+      tags:
+      - Mobile Networks
+  /api/v1/mobile-networks/{id}:
+    delete:
+      description: Deletes the active mobile network
+      operationId: deleteMobileNetwork
+      parameters:
+      - description: Mobile network UUID
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "204":
+          description: The mobile network was deleted.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active mobile network exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The mobile network could not be deleted because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Delete a mobile network
+      tags:
+      - Mobile Networks
+    get:
+      description: Returns one active mobile network, including creator and updater
+        display names when available.
+      operationId: getMobileNetworkByID
+      parameters:
+      - description: Mobile network id
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MobileNetworkResponse'
+          description: The requested mobile network.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active mobile network exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The mobile network could not be retrieved because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Get a mobile network
+      tags:
+      - Mobile Networks
+    put:
+      description: Replaces the active mobile network's name and description. The
+        authenticated session supplies the updater audit value.
+      operationId: updateMobileNetwork
+      parameters:
+      - description: Mobile network UUID
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MobileNetworkRequest'
+              description: Replacement mobile network details
+              summary: request
+        description: Replacement mobile network details
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MobileNetworkIDResponse'
+          description: The mobile network was updated.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, invalid path UUID, or invalid
+            mobile network fields.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active mobile network exists with this ID.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The mobile network could not be updated because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: Update a mobile network
+      tags:
+      - Mobile Networks
   /api/v1/occupations:
     get:
       description: Returns active occupations ordered by id cursor. The default response

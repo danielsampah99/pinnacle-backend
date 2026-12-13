@@ -11,6 +11,18 @@ import (
 	"github.com/google/uuid"
 )
 
+type Agency struct {
+	ID        uuid.UUID
+	FirstName string
+	LastName  sql.NullString
+	CreatedAt time.Time
+	CreatedBy uuid.NullUUID
+	UpdatedAt sql.NullTime
+	UpdatedBy uuid.NullUUID
+	DeletedAt sql.NullTime
+	DeletedBy uuid.NullUUID
+}
+
 type AgencyType struct {
 	ID        uuid.UUID
 	Name      string
