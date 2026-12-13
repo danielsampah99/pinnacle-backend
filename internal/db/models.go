@@ -11,6 +11,18 @@ import (
 	"github.com/google/uuid"
 )
 
+type AgencyType struct {
+	ID        uuid.UUID
+	Name      string
+	Code      string
+	CreatedAt time.Time
+	CreatedBy uuid.NullUUID
+	UpdatedAt sql.NullTime
+	UpdatedBy uuid.NullUUID
+	DeletedAt sql.NullTime
+	DeletedBy uuid.NullUUID
+}
+
 type AuthLoginAudit struct {
 	ID            uuid.UUID
 	UserID        uuid.NullUUID
@@ -33,6 +45,18 @@ type Bank struct {
 	UpdatedBy uuid.NullUUID
 	DeletedAt sql.NullTime
 	DeletedBy uuid.NullUUID
+}
+
+type BankAccountType struct {
+	ID          uuid.UUID
+	Name        string
+	Description *string
+	CreatedAt   time.Time
+	CreatedBy   uuid.NullUUID
+	UpdatedAt   sql.NullTime
+	UpdatedBy   uuid.NullUUID
+	DeletedAt   sql.NullTime
+	DeletedBy   uuid.NullUUID
 }
 
 type BankBranch struct {
@@ -84,6 +108,42 @@ type District struct {
 	UpdatedBy uuid.NullUUID
 	DeletedAt sql.NullTime
 	DeletedBy uuid.NullUUID
+}
+
+type IDCardType struct {
+	ID          uuid.UUID
+	Name        string
+	Description *string
+	CreatedAt   time.Time
+	CreatedBy   uuid.NullUUID
+	UpdatedAt   sql.NullTime
+	UpdatedBy   uuid.NullUUID
+	DeletedAt   sql.NullTime
+	DeletedBy   uuid.NullUUID
+}
+
+type MaritalStatus struct {
+	ID          uuid.UUID
+	Name        string
+	Description *string
+	CreatedAt   time.Time
+	CreatedBy   uuid.NullUUID
+	UpdatedAt   sql.NullTime
+	UpdatedBy   uuid.NullUUID
+	DeletedAt   sql.NullTime
+	DeletedBy   uuid.NullUUID
+}
+
+type MobileNetwork struct {
+	ID          uuid.UUID
+	Name        string
+	Description *string
+	CreatedAt   time.Time
+	CreatedBy   uuid.NullUUID
+	UpdatedAt   sql.NullTime
+	UpdatedBy   uuid.NullUUID
+	DeletedAt   sql.NullTime
+	DeletedBy   uuid.NullUUID
 }
 
 type Occupation struct {

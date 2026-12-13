@@ -240,7 +240,6 @@ FROM regions AS r
          LEFT JOIN districts AS d ON d.region_id = r.id AND d.deleted_at IS NULL
 WHERE r.deleted_at IS NULL
 GROUP BY r.id
-ORDER BY r.name, r.id
 `
 
 type ListActiveRegionsRow struct {

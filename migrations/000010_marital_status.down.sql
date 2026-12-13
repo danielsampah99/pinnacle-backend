@@ -1,0 +1,1 @@
+drop table marital_statuses;

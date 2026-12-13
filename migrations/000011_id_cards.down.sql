@@ -1,0 +1,1 @@
+drop table id_card_types;
