@@ -1,0 +1,31 @@
+create table agencies
+(
+    id                    uuid primary key      default uuidv7(),
+    first_name            varchar(100) not null,
+    last_name             varchar(100),
+    agent_code            varchar(40),
+    address               varchar(200),
+    phone_number          varchar(12),
+    post_code             varchar(50),
+    street                varchar(200),
+    country               varchar(100),
+    agent_status          boolean,
+    is_commission_payable boolean,
+    agent_type            uuid         not null,
+    corporate             varchar(50),
+    override_date         timestamptz,
+    birth_date            timestamptz,
+    license_number        varchar,
+    email                 varchar(90),
+    old_agent_number      varchar(90),
+    commission_start_date timestamptz,
+
+    created_at            timestamptz  not null default now(),
+    created_by            uuid,
+    updated_at            timestamptz,
+    updated_by            uuid,
+    approved_by           uuid,
+    approved_at           timestamptz,
+    deleted_at            timestamptz,
+    deleted_by            uuid
+);

@@ -75,6 +75,7 @@ func Run(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 	httpapi.RegisterIDCardTypeRoutes(router, logger, queries, userCache, sessionMiddleware)
 	httpapi.RegisterMobileNetworkRoutes(router, logger, queries, userCache, sessionMiddleware)
 	httpapi.RegisterAgencyTypeRoutes(router, logger, queries, userCache, sessionMiddleware)
+	httpapi.RegisterAgencyRoutes(router, logger, queries, sessionMiddleware)
 	httpapi.RegisterRegionRoutes(router, logger, queries, userCache, sessionMiddleware)
 
 	server := &http.Server{

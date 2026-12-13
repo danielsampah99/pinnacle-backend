@@ -1,5 +1,161 @@
 components:
   schemas:
+    AgencyIDResponse:
+      properties:
+        id:
+          format: uuid
+          type: string
+      type: object
+    AgencyListResponse:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/AgencyResponse'
+          type: array
+          uniqueItems: false
+        hasMore:
+          type: boolean
+        nextCursor:
+          format: uuid
+          type: string
+      type: object
+    AgencyRequest:
+      properties:
+        address:
+          example: 12 High Street
+          maxLength: 200
+          type: string
+        agencyTypeId:
+          format: uuid
+          type: string
+        agentCode:
+          example: AGT-1001
+          maxLength: 40
+          type: string
+        birthDate:
+          format: date-time
+          type: string
+        commissionStartDate:
+          format: date-time
+          type: string
+        corporate:
+          example: Pinnacle Ltd
+          maxLength: 50
+          type: string
+        country:
+          example: Ghana
+          maxLength: 100
+          type: string
+        email:
+          example: ada@example.com
+          format: email
+          maxLength: 90
+          type: string
+        firstName:
+          example: Apex
+          maxLength: 100
+          minLength: 2
+          type: string
+        isCommissionPayable:
+          type: boolean
+        lastName:
+          example: Brokers
+          maxLength: 100
+          type: string
+        licenseNumber:
+          type: string
+        oldAgentNumber:
+          example: OLD-101
+          maxLength: 90
+          type: string
+        overrideDate:
+          format: date-time
+          type: string
+        phoneNumber:
+          example: "+233241234567"
+          maxLength: 12
+          type: string
+        postCode:
+          example: GA-123-4567
+          maxLength: 50
+          type: string
+        street:
+          example: High Street
+          maxLength: 200
+          type: string
+      required:
+      - agencyTypeId
+      - firstName
+      type: object
+    AgencyResponse:
+      properties:
+        address:
+          example: 12 High Street
+          type: string
+        agencyType:
+          $ref: '#/components/schemas/AgencyTypeReference'
+        agentCode:
+          example: AGT-1001
+          type: string
+        agentStatus:
+          type: boolean
+        approvedAt:
+          format: date-time
+          type: string
+        approvedBy:
+          example: Grace Hopper
+          type: string
+        birthDate:
+          format: date-time
+          type: string
+        commissionStartDate:
+          format: date-time
+          type: string
+        corporate:
+          example: Pinnacle Ltd
+          type: string
+        country:
+          example: Ghana
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          example: Ada Lovelace
+          type: string
+        email:
+          example: ada@example.com
+          format: email
+          type: string
+        firstName:
+          example: Ada
+          type: string
+        id:
+          format: uuid
+          type: string
+        isCommissionPayable:
+          type: boolean
+        lastName:
+          example: Lovelace
+          type: string
+        licenseNumber:
+          type: string
+        oldAgentNumber:
+          example: OLD-101
+          type: string
+        overrideDate:
+          format: date-time
+          type: string
+        phoneNumber:
+          example: "0241234567"
+          type: string
+        postCode:
+          example: GA-123-4567
+          type: string
+        street:
+          example: High Street
+          type: string
+      type: object
     AgencyTypeIDResponse:
       properties:
         id:
@@ -25,6 +181,15 @@ components:
             $ref: '#/components/schemas/AgencyTypeListItem'
           type: array
           uniqueItems: false
+      type: object
+    AgencyTypeReference:
+      properties:
+        id:
+          format: uuid
+          type: string
+        name:
+          example: Corporate Agent
+          type: string
       type: object
     AgencyTypeRequest:
       properties:
@@ -987,6 +1152,308 @@ info:
   version: "1.0"
 openapi: 3.1.0
 paths:
+  /api/v1/agencies:
+    get:
+      description: |-
+        Returns active agencies ordered by id cursor, including creator and approver details.
+        Set `all=true` to return the complete active collection.
+      operationId: listAgencies
+      parameters:
+      - description: Return the complete active agency collection.
+        in: query
+        name: all
+        schema:
+          type: boolean
+      - description: Last agency ID from the previous page.
+        in: query
+        name: cursor
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyListResponse'
+          description: Active agencies and an optional continuation cursor.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The query parameters are invalid.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The agencies could not be retrieved because of an internal
+            error.
+      security:
+      - SessionCookie: []
+      summary: List agencies
+      tags:
+      - Agencies
+    post:
+      description: Creates an agency with a required active agency type.
+      operationId: createAgency
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgencyRequest'
+              description: Agency details
+              summary: request
+        description: Agency details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyIDResponse'
+          description: The agency was created and its resource URI is returned in
+            Location.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, invalid agency fields
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The agency could not be created because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Create an agency
+      tags:
+      - Agencies
+  /api/v1/agencies/{id}:
+    delete:
+      description: Soft deletes an active agency and records the authenticated user
+        as the deleter.
+      operationId: deleteAgency
+      parameters:
+      - description: Agency UUID
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "204":
+          description: The agency was deleted.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid, non-zero UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active agency exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The agency could not be deleted because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Delete an agency
+      tags:
+      - Agencies
+    get:
+      description: Returns one active agency with creator, approver, and agency-type
+        details.
+      operationId: getAgencyByID
+      parameters:
+      - description: Agency UUID
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyResponse'
+          description: The requested agency.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The path parameter is not a valid, non-zero UUID.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active agency exists with this ID.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The agency could not be retrieved because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Get an agency
+      tags:
+      - Agencies
+    put:
+      description: Replaces an active agency's business fields and validates that
+        its agency type is active.
+      operationId: updateAgency
+      parameters:
+      - description: Agency id
+        in: path
+        name: id
+        required: true
+        schema:
+          format: uuid
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgencyRequest'
+              description: Replacement agency details
+              summary: request
+        description: Replacement agency details
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyIDResponse'
+          description: The agency was updated.
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: Malformed JSON, unknown fields, invalid path UUID, invalid
+            agency fields.
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The session is missing, invalid, expired, or revoked.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The account must change its password before accessing this
+            route.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: No active agency exists with this ID.
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The JSON request body exceeds the 1 MiB limit.
+        "415":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The request Content-Type must be application/json.
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/httpapi.errorResponse'
+          description: The agency could not be updated because of an internal error.
+      security:
+      - SessionCookie: []
+      summary: Update an agency
+      tags:
+      - Agencies
   /api/v1/agency-types:
     get:
       description: Returns active agency types ordered by UUIDv7 cursor. The default

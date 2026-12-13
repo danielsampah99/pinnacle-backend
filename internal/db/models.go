@@ -12,15 +12,33 @@ import (
 )
 
 type Agency struct {
-	ID        uuid.UUID
-	FirstName string
-	LastName  sql.NullString
-	CreatedAt time.Time
-	CreatedBy uuid.NullUUID
-	UpdatedAt sql.NullTime
-	UpdatedBy uuid.NullUUID
-	DeletedAt sql.NullTime
-	DeletedBy uuid.NullUUID
+	ID                  uuid.UUID
+	FirstName           string
+	LastName            sql.NullString
+	AgentCode           sql.NullString
+	Address             sql.NullString
+	PhoneNumber         sql.NullString
+	PostCode            sql.NullString
+	Street              sql.NullString
+	Country             sql.NullString
+	AgentStatus         sql.NullBool
+	IsCommissionPayable sql.NullBool
+	AgentType           uuid.UUID
+	Corporate           sql.NullString
+	OverrideDate        sql.NullTime
+	BirthDate           sql.NullTime
+	LicenseNumber       sql.NullString
+	Email               sql.NullString
+	OldAgentNumber      sql.NullString
+	CommissionStartDate sql.NullTime
+	CreatedAt           time.Time
+	CreatedBy           uuid.NullUUID
+	UpdatedAt           sql.NullTime
+	UpdatedBy           uuid.NullUUID
+	ApprovedBy          uuid.NullUUID
+	ApprovedAt          sql.NullTime
+	DeletedAt           sql.NullTime
+	DeletedBy           uuid.NullUUID
 }
 
 type AgencyType struct {

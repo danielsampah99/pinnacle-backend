@@ -260,7 +260,6 @@ FROM banks AS b
          LEFT JOIN bank_branches AS bb ON bb.bank_id = b.id AND bb.deleted_at IS NULL
 WHERE b.deleted_at IS NULL
 GROUP BY b.id
-ORDER BY b.name
 `
 
 type ListActiveBanksRow struct {
