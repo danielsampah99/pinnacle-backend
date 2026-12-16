@@ -11,7 +11,7 @@ import (
 type Config struct {
 	ListenAddr          string
 	DatabaseURL         string
-	DragonflyAddr       string
+	DragonflyURL        string
 	SessionCookieSecure bool
 }
 
@@ -21,15 +21,15 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("DB_URL is required")
 	}
 
-	dragonflyAddr := strings.TrimSpace(os.Getenv("DRAGONFLY_URL"))
-	if dragonflyAddr == "" {
-		dragonflyAddr = "dragonfly:6379"
+	dragonflyURL := strings.TrimSpace(os.Getenv("DRAGONFLY_URL"))
+	if dragonflyURL == "" {
+		dragonflyURL = "dragonfly:6379"
 	}
 
 	return Config{
 		ListenAddr:          ":8099",
 		DatabaseURL:         databaseURL,
-		DragonflyAddr:       dragonflyAddr,
+		DragonflyURL:        dragonflyURL,
 		SessionCookieSecure: gin.Mode() == gin.ReleaseMode,
 	}, nil
 }

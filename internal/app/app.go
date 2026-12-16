@@ -36,7 +36,13 @@ func Run(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 	}
 	cancelStartup()
 
-	cache := redis.NewClient(&redis.Options{Addr: cfg.DragonflyAddr})
+	dragonflyOpts, err := redis.ParseURL(cfg.DragonflyURL)
+	if err != nil {
+		cancelStartup()
+		return fmt.Errorf("connect to dragonfly-db: %w", err)
+	}
+
+	cache := redis.NewClient(dragonflyOpts)
 	defer func() {
 		if err := cache.Close(); err != nil {
 			logger.Warn("close Dragonfly connection", "error", err)
@@ -46,7 +52,7 @@ func Run(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 	startupCtx, cancelStartup = context.WithTimeout(ctx, 5*time.Second)
 	if err := cache.Ping(startupCtx).Err(); err != nil {
 		cancelStartup()
-		return fmt.Errorf("connect to Dragonfly at %s: %w", cfg.DragonflyAddr, err)
+		return fmt.Errorf("connect to Dragonfly at %s: %w", cfg.DragonflyURL, err)
 	}
 	cancelStartup()
 
