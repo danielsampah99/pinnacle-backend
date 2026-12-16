@@ -1,0 +1,29 @@
+FROM golang:1.26.10 AS builder
+
+ENV GOGC=20 \
+    GOMEMLIMIT=512MiB
+
+WORKDIR /src
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build \
+    -p=1 \
+    -trimpath \
+    -buildvcs=false \
+    -ldflags="-s -w" \
+    -o /out/pinnacle-backend \
+    .
+
+FROM gcr.io/distroless/static-debian13:nonroot
+
+ENV GIN_MODE=release
+
+COPY --from=builder --chown=65532:65532 /out/pinnacle-backend /pinnacle-backend
+
+USER 65532:65532
+EXPOSE 8099
+
+ENTRYPOINT ["/pinnacle-backend"]
