@@ -818,6 +818,7 @@
                     }
                 },
                 "required": [
+                    "displayName",
                     "email",
                     "password"
                 ],
@@ -1617,7 +1618,6 @@
                         "type": "string"
                     },
                     "displayName": {
-                        "minLength": 2,
                         "type": "string"
                     },
                     "email": {

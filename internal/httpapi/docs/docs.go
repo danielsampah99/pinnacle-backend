@@ -825,6 +825,7 @@ const docTemplate = `{
                     }
                 },
                 "required": [
+                    "displayName",
                     "email",
                     "password"
                 ],
@@ -1624,7 +1625,6 @@ const docTemplate = `{
                         "type": "string"
                     },
                     "displayName": {
-                        "minLength": 2,
                         "type": "string"
                     },
                     "email": {

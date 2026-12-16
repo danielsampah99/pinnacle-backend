@@ -594,6 +594,7 @@ components:
           minLength: 6
           type: string
       required:
+      - displayName
       - email
       - password
       type: object
@@ -1165,7 +1166,6 @@ components:
           format: uuid
           type: string
         displayName:
-          minLength: 2
           type: string
         email:
           type: string

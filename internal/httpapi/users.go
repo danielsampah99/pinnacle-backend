@@ -40,21 +40,17 @@ type userHandler struct {
 }
 
 type createUserRequest struct {
-	Email string `json:"email" binding:"required,email,max=255" format:"email" example:"dev@pinnacle.com"`
-
-	Password string `json:"password" binding:"required,min=6,max=72" format:"password" example:"12345678"`
-
-	DisplayName *string `json:"displayName" binding:"omitempty,max=255" example:"Dev Dev"`
-
-	BranchID *string `json:"branchId" binding:"omitnil,uuid" format:"uuid" example:"1c5f3d9d-ef56-4d4a-9c4c-c79f5b546837"`
-
+	Email        string  `json:"email" binding:"required,email,max=255" format:"email" example:"dev@pinnacle.com"`
+	Password     string  `json:"password" binding:"required,min=6,max=72" format:"password" example:"12345678"`
+	DisplayName  *string `json:"displayName" binding:"required,max=255" example:"Dev Dev"`
+	BranchID     *string `json:"branchId" binding:"omitnil,uuid" format:"uuid" example:"1c5f3d9d-ef56-4d4a-9c4c-c79f5b546837"`
 	DepartmentID *string `json:"departmentId" binding:"omitnil,uuid" format:"uuid"`
 } // @name CreateUser
 
 type CreateUserResponse struct {
 	ID                 uuid.UUID  `json:"id" binding:"required" format:"uuid"`
 	Email              string     `json:"email" binding:"required"`
-	DisplayName        *string    `json:"displayName" binding:"omitempty,min=2"`
+	DisplayName        *string    `json:"displayName"`
 	BranchID           *uuid.UUID `json:"branchId" format:"uuid"`
 	DepartmentID       *uuid.UUID `json:"departmentId" format:"uuid"`
 	MustChangePassword bool       `json:"mustChangePassword" binding:"required"`
