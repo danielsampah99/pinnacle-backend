@@ -3,7 +3,7 @@ services:
         image: migrate/migrate:4
         container_name: migrate
         volumes:
-            - ./migrations:./migrations:ro
+            - ./migrations:/migrations:ro
         command:
             - "-path=/migrations"
             - "-database=${DATABASE_URL}"
