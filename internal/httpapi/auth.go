@@ -63,7 +63,7 @@ type authHandler struct {
 
 type loginRequest struct {
 	Email    string `json:"email" binding:"required,email,max=255" format:"email" example:"dev@pinnacle.com"`
-	Password string `json:"password" binding:"required,min=8" format:"password" example:"12345678"`
+	Password string `json:"password" binding:"required,min=8,max=72" format:"password" example:"12345678"`
 } // @name LoginRequest
 
 type authUserResponse struct {
@@ -159,12 +159,8 @@ func (h authHandler) login(c *gin.Context) {
 		h.recordLoginAudit(c, uuid.NullUUID{}, nil, loginAuditFailure, loginFailInvalidRequest)
 		return
 	}
+
 	request.Email = strings.ToLower(strings.TrimSpace(request.Email))
-	if len(request.Password) > 72 {
-		h.recordLoginAudit(c, uuid.NullUUID{}, &request.Email, loginAuditFailure, loginFailPasswordTooLong)
-		c.JSON(http.StatusBadRequest, errorResponse{Error: "password must be at most 72 bytes"})
-		return
-	}
 
 	user, err := h.repository.GetActiveUserByEmail(ctx, request.Email)
 	if err != nil {
@@ -174,11 +170,13 @@ func (h authHandler) login(c *gin.Context) {
 			h.invalidCredentialsResponse(c)
 			return
 		}
+
 		h.logger.ErrorContext(ctx, "look up user for login", "error", err)
 		h.recordLoginAudit(c, uuid.NullUUID{}, &request.Email, loginAuditFailure, loginFailAuthenticationUnavailable)
 		c.JSON(http.StatusInternalServerError, errorResponse{Error: "could not log in"})
 		return
 	}
+
 	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(request.Password)); err != nil {
 		h.recordLoginAudit(c, uuid.NullUUID{UUID: user.ID, Valid: true}, &request.Email, loginAuditFailure, loginFailInvalidCredentials)
 		h.invalidCredentialsResponse(c)
@@ -192,6 +190,7 @@ func (h authHandler) login(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, errorResponse{Error: "could not log in"})
 		return
 	}
+
 	tokenHash := hashSessionToken(token)
 	expiresAt := time.Now().UTC().Add(sessionTTL)
 	if err := h.repository.CreateUserSession(ctx, db.CreateUserSessionParams{
@@ -204,6 +203,7 @@ func (h authHandler) login(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, errorResponse{Error: "could not log in"})
 		return
 	}
+
 	if err := h.recordLoginAudit(c, uuid.NullUUID{UUID: user.ID, Valid: true}, &request.Email, loginAuditSuccess, ""); err != nil {
 		if revokeErr := h.repository.RevokeUserSession(ctx, tokenHash); revokeErr != nil {
 			h.logger.ErrorContext(ctx, "revoke login session after audit failure", "user_id", user.ID, "error", revokeErr)
@@ -213,6 +213,7 @@ func (h authHandler) login(c *gin.Context) {
 	}
 
 	h.setSessionCookie(c, token, expiresAt)
+
 	c.JSON(http.StatusOK, AuthResponse{
 		User: authUserResponse{
 			ID:                 user.ID,

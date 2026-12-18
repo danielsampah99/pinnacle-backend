@@ -5,7 +5,6 @@ import (
 	"log/slog"
 	"net/http"
 	"runtime/debug"
-	"strings"
 	"sync"
 	"time"
 
@@ -21,7 +20,7 @@ type ReadinessChecker interface {
 var configureGinBinding sync.Once
 
 func NewRouter(logger *slog.Logger, readiness ReadinessChecker, clientURL string) *gin.Engine {
-	clientOrigin := strings.TrimSpace(clientURL)
+
 	configureGinBinding.Do(func() {
 		binding.EnableDecoderDisallowUnknownFields = true
 	})
@@ -29,14 +28,12 @@ func NewRouter(logger *slog.Logger, readiness ReadinessChecker, clientURL string
 
 	router.Use(requestLogger(logger), recoverPanics(logger))
 
-	if clientOrigin != "" {
-		router.Use(cors.New(cors.Config{
-			AllowOrigins:     []string{clientOrigin},
-			AllowMethods:     []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodDelete},
-			AllowHeaders:     []string{"Content-Type"},
-			AllowCredentials: true,
-		}))
-	}
+	router.Use(cors.New(cors.Config{
+		AllowOrigins:     []string{clientURL},
+		AllowMethods:     []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodDelete, http.MethodOptions},
+		AllowHeaders:     []string{"Content-Type"},
+		AllowCredentials: true,
+	}))
 
 	registerDocumentationRoutes(router)
 

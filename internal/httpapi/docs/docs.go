@@ -1208,6 +1208,7 @@ const docTemplate = `{
                     "password": {
                         "example": "12345678",
                         "format": "password",
+                        "maxLength": 72,
                         "minLength": 8,
                         "type": "string"
                     }
