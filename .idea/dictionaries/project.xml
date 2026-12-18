@@ -2,6 +2,7 @@
   <dictionary name="project">
     <words>
       <w>Postgre</w>
+      <w>airteltigo</w>
       <w>isready</w>
       <w>omitnil</w>
       <w>sqlc</w>

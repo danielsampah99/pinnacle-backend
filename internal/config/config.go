@@ -12,6 +12,7 @@ type Config struct {
 	ListenAddr          string
 	DatabaseURL         string
 	DragonflyURL        string
+	ClientURL           string
 	SessionCookieSecure bool
 }
 
@@ -30,6 +31,7 @@ func Load() (Config, error) {
 		ListenAddr:          ":8099",
 		DatabaseURL:         databaseURL,
 		DragonflyURL:        dragonflyURL,
+		ClientURL:           strings.TrimSpace(os.Getenv("CLIENT_URL")),
 		SessionCookieSecure: gin.Mode() == gin.ReleaseMode,
 	}, nil
 }

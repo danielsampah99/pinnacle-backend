@@ -69,7 +69,7 @@ func Run(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 	}()
 
 	readiness := dependencyReadiness{queries: queries, cache: cache}
-	router := httpapi.NewRouter(logger, readiness)
+	router := httpapi.NewRouter(logger, readiness, cfg.ClientURL)
 	userCache := dragonflyCache{client: cache}
 	sessionMiddleware := httpapi.RegisterAuthRoutes(router, logger, queries, cfg.SessionCookieSecure, dragonflyLoginLimiter{client: cache}, userCache)
 	httpapi.RegisterUserRoutes(router, logger, queries, userCache, sessionMiddleware)

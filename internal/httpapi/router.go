@@ -5,9 +5,11 @@ import (
 	"log/slog"
 	"net/http"
 	"runtime/debug"
+	"strings"
 	"sync"
 	"time"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/gin-gonic/gin/binding"
 )
@@ -18,12 +20,24 @@ type ReadinessChecker interface {
 
 var configureGinBinding sync.Once
 
-func NewRouter(logger *slog.Logger, readiness ReadinessChecker) *gin.Engine {
+func NewRouter(logger *slog.Logger, readiness ReadinessChecker, clientURL string) *gin.Engine {
+	clientOrigin := strings.TrimSpace(clientURL)
 	configureGinBinding.Do(func() {
 		binding.EnableDecoderDisallowUnknownFields = true
 	})
 	router := gin.New()
+
 	router.Use(requestLogger(logger), recoverPanics(logger))
+
+	if clientOrigin != "" {
+		router.Use(cors.New(cors.Config{
+			AllowOrigins:     []string{clientOrigin},
+			AllowMethods:     []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodDelete},
+			AllowHeaders:     []string{"Content-Type"},
+			AllowCredentials: true,
+		}))
+	}
+
 	registerDocumentationRoutes(router)
 
 	router.GET("/healthz", healthz)
